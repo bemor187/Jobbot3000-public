@@ -1,0 +1,14 @@
+/* Operator page only. Shared look comes from styles.css. */
+.button-link {
+  display: inline-block;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  margin: 0.25rem 0.25rem 0.25rem 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+body.operator { padding-bottom: 1.5rem; }

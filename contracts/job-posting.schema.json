@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jobbot3000.local/schemas/job-posting/1.0.0.json",
+  "title": "JobPosting",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "description"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "company": { "type": "string" },
+    "location": { "type": "string" },
+    "country": { "type": "string" },
+    "url": { "type": "string" },
+    "description": { "type": "string" },
+    "pay_annual": { "type": ["number", "null"] },
+    "pay_hourly": { "type": ["number", "null"] },
+    "pay_text": { "type": "string" },
+    "remote": { "type": ["boolean", "null"] },
+    "category": { "type": "string" },
+    "operator_approved": { "type": "boolean" }
+  }
+}

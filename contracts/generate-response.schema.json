@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jobbot3000.local/schemas/generate-response/1.0.0.json",
+  "title": "GenerateResponse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "generator", "honesty", "decision", "documents"],
+  "properties": {
+    "contract_version": { "const": "1.0.0" },
+    "id": { "type": "string" },
+    "cached": { "type": "boolean" },
+    "generator": { "type": "string", "enum": ["template", "ollama"] },
+    "model": { "type": ["string", "null"] },
+    "ollama_rejected": { "type": "boolean" },
+    "honesty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passed", "violations"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "violations": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "keyword_map": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requirement", "match", "evidence"],
+        "properties": {
+          "requirement": { "type": "string" },
+          "match": { "type": "string", "enum": ["strong", "partial", "none"] },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "score", "reason", "components", "category"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["to_apply", "manual_review", "skipped"]
+        },
+        "score": { "type": "number" },
+        "reason": { "type": "string" },
+        "category": { "type": "string" },
+        "embedding_cosine": { "type": "number" },
+        "triggers": { "type": "array", "items": { "type": "string" } },
+        "components": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "skill_match",
+            "pay",
+            "location",
+            "entry_accessibility",
+            "skill_stacking"
+          ],
+          "properties": {
+            "skill_match": { "type": "number" },
+            "pay": { "type": "number" },
+            "location": { "type": "number" },
+            "entry_accessibility": { "type": "number" },
+            "skill_stacking": { "type": "number" }
+          }
+        }
+      }
+    },
+    "documents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resume_markdown", "cover_letter_markdown", "notes_markdown"],
+      "properties": {
+        "resume_markdown": { "type": "string" },
+        "cover_letter_markdown": { "type": "string" },
+        "notes_markdown": { "type": "string" },
+        "resume_pdf_name": { "type": "string" },
+        "cover_letter_pdf_name": { "type": "string" }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tier": { "type": "string" },
+        "used": { "type": "integer" },
+        "limit": { "type": "integer" }
+      }
+    }
+  }
+}

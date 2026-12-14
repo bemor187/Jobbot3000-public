@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jobbot3000.local/schemas/master-profile/1.0.0.json",
+  "title": "MasterProfile",
+  "description": "Structured master profile. Skills and programs live in skills[].items and the optional programs array. The generator may only claim facts present here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "identity",
+    "compensation",
+    "location",
+    "experience",
+    "education",
+    "skills",
+    "honesty"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["full_name"],
+      "properties": {
+        "full_name": { "type": "string", "minLength": 1 },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "linkedin_url": { "type": "string" },
+        "address": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "street": { "type": "string" },
+            "city": { "type": "string" },
+            "region": { "type": "string" },
+            "postal_code": { "type": "string" },
+            "country": { "type": "string" }
+          }
+        }
+      }
+    },
+    "summaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "base": { "type": "string" },
+        "alt": { "type": "string" }
+      }
+    },
+    "work_authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "us_citizen": { "type": "boolean" },
+        "authorized_to_work_us": { "type": "boolean" },
+        "sponsorship_needed": { "type": "boolean" },
+        "veteran": { "type": "boolean" },
+        "non_compete": { "type": "boolean" },
+        "willing_to_relocate": { "type": "boolean" },
+        "valid_passport": { "type": "boolean" },
+        "drivers_license": { "type": "boolean" },
+        "can_travel_50_pct_plus": { "type": "boolean" },
+        "background_check_authorized": { "type": "boolean" },
+        "clearance": { "type": "string", "enum": ["none", "willing", "active"] },
+        "eeo": { "type": "string" },
+        "sms_consent": { "type": "boolean" },
+        "recruiter_contact": { "type": "string" }
+      }
+    },
+    "compensation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["salary_floor_annual", "desired_pay_annual"],
+      "properties": {
+        "currency": { "type": "string" },
+        "salary_floor_annual": { "type": "number" },
+        "desired_pay_annual": { "type": "number" },
+        "gig_hourly_floor": { "type": "number" }
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["home_city"],
+      "properties": {
+        "home_city": { "type": "string" },
+        "home_region": { "type": "string" },
+        "country": { "type": "string" },
+        "max_distance_miles": { "type": "number" },
+        "local_place_pattern": { "type": "string" },
+        "remote_ok": { "type": "boolean" },
+        "relocate": { "type": "boolean" },
+        "availability": { "type": "string" },
+        "commute_note": { "type": "string" },
+        "lift_lb_max": { "type": "number" }
+      }
+    },
+    "experience": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["employer", "titles", "bullets"],
+        "properties": {
+          "employer": { "type": "string" },
+          "titles": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "location": { "type": "string" },
+          "start": { "type": "string" },
+          "end": { "type": "string" },
+          "is_employer": { "type": "boolean" },
+          "omit_dates": { "type": "boolean" },
+          "bullets": { "type": "array", "items": { "type": "string" } },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["institution", "credential", "degree_awarded"],
+        "properties": {
+          "institution": { "type": "string" },
+          "credential": { "type": "string" },
+          "field": { "type": "string" },
+          "start_year": { "type": "integer" },
+          "end_year": { "type": "integer" },
+          "degree_awarded": { "type": "boolean" },
+          "location": { "type": "string" }
+        }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["group", "items"],
+        "properties": {
+          "group": { "type": "string" },
+          "items": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "programs": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Named tools and programs. Also listed under skills when they belong to a group."
+    },
+    "credits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "role"],
+        "properties": {
+          "title": { "type": "string" },
+          "year": { "type": "integer" },
+          "role": { "type": "string" },
+          "source": { "type": "string" }
+        }
+      }
+    },
+    "languages": { "type": "array", "items": { "type": "string" } },
+    "honesty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["never_claim", "not_held", "needs_confirmation", "rules"],
+      "properties": {
+        "never_claim": { "type": "array", "items": { "type": "string" } },
+        "not_held": { "type": "array", "items": { "type": "string" } },
+        "needs_confirmation": { "type": "array", "items": { "type": "string" } },
+        "rules": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "form_answers": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "keywords"],
+        "properties": {
+          "key": { "type": "string" },
+          "active": { "type": "boolean" },
+          "keywords": { "type": "array", "items": { "type": "string" } },
+          "exclude_keywords": { "type": "array", "items": { "type": "string" } },
+          "salary_floor": { "type": "number" },
+          "gig_hourly_floor": { "type": "number" },
+          "max_distance_miles": { "type": "number" }
+        }
+      }
+    }
+  }
+}

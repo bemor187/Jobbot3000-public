@@ -1,0 +1,7 @@
+# Made-up values the privacy check (tools/privacy_check.py) lets through.
+# One literal string per line. Add a value here only if it is invented, never a real one.
+you@gmail.com
+jordan.rivera@gmail.com
+100.64.0.7
+192.168.1.50
+10.0.0.1

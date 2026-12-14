@@ -1,0 +1,50 @@
+[
+  {
+    "id": "cnc-fort-pierce",
+    "title": "CNC Machinist",
+    "company": "Harbor Prototypes",
+    "location": "Fort Pierce, FL",
+    "url": "https://example.local/jobs/cnc-machinist",
+    "description": "CNC Machinist in Fort Pierce, FL. $76,000 per year. Program and operate CNC mills and lathes, read drawings, and check parts with calipers. Welding and fabrication of one-off prototypes is part of the week. Onsite shop role. No clearance required."
+  },
+  {
+    "id": "lidar-west-palm",
+    "title": "LiDAR Technician I",
+    "company": "WGI",
+    "location": "West Palm Beach, FL",
+    "url": "https://example.local/jobs/lidar",
+    "description": "LiDAR Technician I in West Palm Beach, FL. $72,000 a year. Entry level. Set up field equipment, troubleshoot hardware, and document the data. GNSS and LiDAR collection. Valid driver's license. Bachelor's preferred, not required."
+  },
+  {
+    "id": "prompt-remote",
+    "title": "AI Prompt Engineer",
+    "company": "North Desk",
+    "location": "Remote, United States",
+    "remote": true,
+    "url": "https://example.local/jobs/prompt",
+    "description": "AI Prompt Engineer. Remote in the United States. $42/hr. Write prompts, evaluate model outputs, and build small automations with local tools. Independent AI experience is welcome. No degree required."
+  },
+  {
+    "id": "ai-low-pay",
+    "title": "AI Trainer",
+    "company": "Small Label",
+    "location": "Remote, United States",
+    "remote": true,
+    "category": "ai_remote",
+    "description": "AI Trainer, remote United States. $25/hr. Rank model outputs, write prompts, evaluate model output, and use local LLMs, Ollama, and agent workflows."
+  },
+  {
+    "id": "nurse-miami",
+    "title": "Registered Nurse",
+    "company": "Coastal Hospital",
+    "location": "Miami, FL",
+    "description": "Registered Nurse in Miami, FL. $90,000 per year. Bedside care, charting, and patient rounds."
+  },
+  {
+    "id": "clearance-vero",
+    "title": "Field Service Technician",
+    "company": "Restricted Systems",
+    "location": "Vero Beach, FL",
+    "description": "Field Service Technician in Vero Beach, FL. $82,000 per year. Maintain industrial equipment outdoors. Active security clearance required."
+  }
+]

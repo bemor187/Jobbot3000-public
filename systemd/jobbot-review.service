@@ -1,0 +1,17 @@
+# Template. Replace <pi-user> with the account that runs the review server, then copy to
+# /etc/systemd/system/. See ops/REVIEW.md.
+[Unit]
+Description=Jobbot3000 review server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=<pi-user>
+WorkingDirectory=/home/<pi-user>/review/Jobbot3000/engine
+ExecStart=/home/<pi-user>/review/Jobbot3000/engine/.venv/bin/python -m jobbot.cli serve --host 0.0.0.0 --port 8765
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

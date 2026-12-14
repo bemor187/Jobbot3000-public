@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jobbot3000</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <p class="eyebrow">Local only</p>
+    <h1>Jobbot3000</h1>
+    <p id="health" class="status">Checking this machine…</p>
+  </header>
+  <main>
+    <section id="setup" class="panel">
+      <h2>Profile</h2>
+      <p>Upload a resume or start from the sample. You confirm every line before it is stored.</p>
+      <label class="file">
+        <input id="resume-file" type="file" accept=".pdf,.docx,.txt,application/pdf">
+        <span>Upload PDF, DOCX, or TXT</span>
+      </label>
+      <div id="roles-review" class="hidden">
+        <h3>Jobs found in your upload</h3>
+        <p>Tick each job that is right and fix anything that is wrong. Only ticked jobs are saved. Leave dates empty if you are not sure of them.</p>
+        <div id="role-list"></div>
+      </div>
+      <button id="use-sample" type="button">Use the sample profile</button>
+      <details id="have-code">
+        <summary>I have an access code</summary>
+        <label>Access code <input id="code-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="From the device where you made your profile"></label>
+        <button id="load-code" type="button">Open my profile</button>
+      </details>
+      <div id="wizard" class="wizard">
+        <p id="wizard-count" class="eyebrow"></p>
+        <label id="wizard-label" for="wizard-input"></label>
+        <input id="wizard-input">
+        <textarea id="wizard-text" rows="7" class="hidden" aria-labelledby="wizard-label"></textarea>
+        <p id="wizard-hint" class="status"></p>
+        <div class="row">
+          <button id="wizard-back" type="button">Back</button>
+          <button id="wizard-next" type="button" class="primary">Next</button>
+        </div>
+      </div>
+      <details id="all-fields">
+        <summary>Show every field</summary>
+        <label>Name <input id="full-name" autocomplete="name"></label>
+        <label>City <input id="city" autocomplete="address-level2"></label>
+        <label>Yearly pay floor <input id="floor" inputmode="numeric" value="70000"></label>
+        <label>Employer <input id="employer" placeholder="Who you worked for"></label>
+        <label>Title <input id="role-title" placeholder="What you did"></label>
+        <label>Confirmed lines <textarea id="bullets" rows="8" placeholder="One fact per line. Delete anything you do not want claimed."></textarea></label>
+        <label>Skills and programs <input id="skills" placeholder="Separate with commas"></label>
+      </details>
+      <button id="save-profile" type="button" class="primary">Save on this machine</button>
+      <p id="setup-status" class="status"></p>
+      <div id="access" class="hidden">
+        <h3>Your access code</h3>
+        <p>Use it to open your profile on another phone or after clearing your browser. Anyone with this code can open your profile, so keep it private. Send it to us when you pay for a plan.</p>
+        <p><code id="access-code"></code></p>
+        <button id="copy-code" type="button">Copy the code</button>
+        <p id="copy-status" class="status"></p>
+      </div>
+      <div id="ask" class="hidden">
+        <h3>Ask about this profile</h3>
+        <p>Answers come only from the lines you confirmed. If they don't say, it says so.</p>
+        <label>Question <input id="ask-question" maxlength="500" placeholder="What CNC tools are on my profile?"></label>
+        <label class="keep"><input id="ask-model" type="checkbox"> Let the local model word the answer</label>
+        <button id="ask-button" type="button">Ask</button>
+        <div id="ask-answer" class="status" aria-live="polite"></div>
+      </div>
+    </section>
+    <section id="jobs" class="panel hidden">
+      <h2>A job</h2>
+      <p>Paste one description. Matching stays on this machine. Nothing is submitted.</p>
+      <button id="score-jobs" type="button">Score the sample jobs for this profile</button>
+      <p id="score-status" class="status"></p>
+      <div id="job-list" class="decisions"></div>
+      <label>Title <input id="job-title"></label>
+      <label>Company <input id="job-company"></label>
+      <label>Location <input id="job-location"></label>
+      <label>Description <textarea id="job-description" rows="8"></textarea></label>
+      <button id="generate" type="button" class="primary">Write the packet</button>
+      <button id="queue" type="button">Queue for a person to submit</button>
+      <p id="decision" class="status"></p>
+    </section>
+    <section id="packet" class="panel hidden">
+      <h2>Packet</h2>
+      <p id="packet-meta" class="status"></p>
+      <div class="row">
+        <button id="download-resume" type="button">Resume .md</button>
+        <button id="download-letter" type="button">Letter .md</button>
+        <button id="download-pdf" type="button">Resume PDF</button>
+      </div>
+      <article id="resume-view" class="paper"></article>
+      <article id="letter-view" class="paper"></article>
+      <h3>Saved packets</h3>
+      <p id="saved-status" class="status"></p>
+      <div id="saved-list"></div>
+    </section>
+    <section id="plan" class="panel hidden">
+      <h2>Plan</h2>
+      <div class="tiers">
+        <button type="button" data-tier="free">Free / slow<span>3 packets a day</span><span class="price" data-price="free">Free</span></button>
+        <button type="button" data-tier="self_serve">You apply<span>We supply the packet</span><span class="price" data-price="self_serve">$2 a month</span></button>
+        <button type="button" data-tier="premium">We apply<span>A person submits</span><span class="price" data-price="premium">$4 a month</span></button>
+      </div>
+      <p id="tier-status" class="status"></p>
+      <p class="guarantee">If no jobs are found and no applications are submitted in a billing period, that month is refunded in full.</p>
+      <p id="usage" class="status"></p>
+      <button id="check-refund" type="button">Check this month's refund</button>
+      <p id="refund-result" class="status"></p>
+      <h3>Operator queue</h3>
+      <p>Mark applied only after you see a confirmation. This button does not open Indeed or LinkedIn.</p>
+      <p><a id="operator-link" href="/operator.html">Open the operator page</a> for the whole queue across profiles and month-end refunds.</p>
+      <div id="queue-list"></div>
+      <label>Confirmation you saw <input id="confirm-note" maxlength="1000" placeholder="Thank-you page, confirmation number"></label>
+      <button id="export-profile" type="button">Download my data</button>
+      <button id="delete-profile" type="button" class="danger">Delete this profile</button>
+    </section>
+  </main>
+  <nav>
+    <button type="button" data-panel="setup">Setup</button>
+    <button type="button" data-panel="jobs">Job</button>
+    <button type="button" data-panel="packet">Packet</button>
+    <button type="button" data-panel="plan">Plan</button>
+  </nav>
+  <script src="/app.js"></script>
+</body>
+</html>

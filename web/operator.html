@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jobbot3000 operator</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/operator.css">
+</head>
+<body class="operator">
+  <header>
+    <p class="eyebrow">Operator</p>
+    <h1>Jobbot3000</h1>
+    <p class="status">A person submits every application by hand. Nothing on this page opens Indeed or LinkedIn or moves money.</p>
+    <p><a id="main-link" href="/">Back to the main page</a></p>
+  </header>
+  <main>
+    <section class="panel">
+      <label>Operator token <input id="token" type="password" autocomplete="off" placeholder="Leave empty if the server has none"></label>
+      <p class="status">The token stays on this page only. Reloading clears it.</p>
+    </section>
+    <section class="panel">
+      <h2>Queue</h2>
+      <p id="capacity" class="status"></p>
+      <button id="load-queue" type="button" class="primary">Load the queue</button>
+      <div id="queue-rows"></div>
+      <p id="queue-status" class="status"></p>
+    </section>
+    <section class="panel">
+      <h2>Jobs</h2>
+      <p class="status">Paste postings you found yourself, as CSV with title and description columns (company, location, url and pay_text are optional) or as a JSON list. Nothing here searches job boards or submits anything.</p>
+      <label>CSV or JSON <textarea id="jobs-text" rows="6"></textarea></label>
+      <label>Or a file <input id="jobs-file" type="file" accept=".csv,.json,text/csv,application/json"></label>
+      <button id="add-jobs" type="button">Add the jobs</button>
+      <p id="jobs-status" class="status"></p>
+      <button id="load-matches" type="button" class="primary">Show matches for premium profiles</button>
+      <p id="matches-status" class="status"></p>
+      <div id="match-rows"></div>
+    </section>
+    <section class="panel">
+      <h2>Refunds</h2>
+      <label>Month <input id="period" type="month"></label>
+      <button id="load-refunds" type="button">Check the month</button>
+      <p id="refund-summary" class="status"></p>
+      <div id="refund-rows"></div>
+    </section>
+    <section class="panel">
+      <h2>Payments</h2>
+      <p class="status">Note a payment taken outside the app. This does not charge anyone or change a plan. Change the plan from the profile's tier after payment.</p>
+      <label>Profile ID <input id="payment-profile" type="text" autocomplete="off"></label>
+      <label>Month <input id="payment-period" type="month"></label>
+      <label>Plan
+        <select id="payment-plan">
+          <option value="premium">Premium</option>
+          <option value="self_serve">Self-serve</option>
+        </select>
+      </label>
+      <label>Amount in US dollars <input id="payment-amount" type="number" min="0" step="0.01"></label>
+      <label>Note <input id="payment-note" type="text" maxlength="1000" autocomplete="off"></label>
+      <button id="record-payment" type="button">Record the payment</button>
+      <p id="payment-status" class="status"></p>
+    </section>
+  </main>
+  <script src="/operator.js"></script>
+</body>
+</html>

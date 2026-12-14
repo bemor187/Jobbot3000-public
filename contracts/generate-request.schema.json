@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jobbot3000.local/schemas/generate-request/1.0.0.json",
+  "title": "GenerateRequest",
+  "description": "Handoff input. Provide profile or profile_id. The server validates profile against master-profile.schema.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["job"],
+  "properties": {
+    "contract_version": { "const": "1.0.0" },
+    "profile": { "type": "object" },
+    "profile_id": { "type": "string" },
+    "job": {
+      "type": "object",
+      "description": "Must validate against job-posting.schema.json. Kept inline so this file validates without a resolver."
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "use_ollama": { "type": "boolean" },
+        "refresh": { "type": "boolean" },
+        "tier": { "type": "string", "enum": ["free", "self_serve", "premium"] }
+      }
+    }
+  }
+}

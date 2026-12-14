@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks a commit that adds personal details, secrets or private files. See docs/KEEP_PRIVATE.md.
+exec python3 "$(git rev-parse --show-toplevel)/tools/privacy_check.py" --staged

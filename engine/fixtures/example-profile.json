@@ -1,0 +1,392 @@
+{
+  "schema_version": "1.0.0",
+  "identity": {
+    "full_name": "Jordan Rivera",
+    "email": "{{EMAIL}}",
+    "phone": "{{PHONE}}",
+    "linkedin_url": "https://www.linkedin.com/in/jordan-rivera-example",
+    "address": {
+      "street": "{{STREET_ADDRESS}}",
+      "city": "Fort Pierce",
+      "region": "FL",
+      "postal_code": "{{ZIP}}",
+      "country": "US"
+    }
+  },
+  "summaries": {
+    "base": "Hands-on prototype builder, CNC operator, CAD designer, fabricator, and field technician. Experience includes CNC programming and operation, CAD design, custom fabrication, 3D printing, lithium-ion battery systems, and field repair of autonomous machines.",
+    "alt": "Senior technical engineer and game developer with work across Unreal Engine consulting, CNC fabrication, and field operations."
+  },
+  "work_authorization": {
+    "us_citizen": true,
+    "authorized_to_work_us": true,
+    "sponsorship_needed": false,
+    "veteran": false,
+    "non_compete": false,
+    "willing_to_relocate": false,
+    "valid_passport": true,
+    "drivers_license": true,
+    "can_travel_50_pct_plus": true,
+    "background_check_authorized": true,
+    "clearance": "none",
+    "eeo": "decline",
+    "sms_consent": false,
+    "recruiter_contact": "email"
+  },
+  "compensation": {
+    "currency": "USD",
+    "salary_floor_annual": 70000,
+    "desired_pay_annual": 80000,
+    "gig_hourly_floor": 34
+  },
+  "location": {
+    "home_city": "Fort Pierce",
+    "home_region": "FL",
+    "country": "US",
+    "max_distance_miles": 60,
+    "local_place_pattern": "fort pierce|port st|saint lucie|st\\.?\\s*lucie|stuart|vero|palm city|jupiter|sebastian|okeechobee|hobe|jensen|tequesta|palm beach|riviera|juno|indiantown|loxahatchee",
+    "remote_ok": true,
+    "relocate": false,
+    "availability": "Mon-Fri 7am-4pm, plus weekends",
+    "commute_note": "Can commute locally",
+    "lift_lb_max": 50
+  },
+  "experience": [
+    {
+      "employer": "Fieldline Robotics",
+      "titles": [
+        "Operations Engineer",
+        "Field Technician",
+        "Site Manager"
+      ],
+      "location": "Vero Beach, FL",
+      "start": "2024-03",
+      "end": "present",
+      "is_employer": true,
+      "bullets": [
+        "Maintained, deployed, troubleshot, and repaired autonomous industrial machines in field environments.",
+        "Promoted from an entry-level field role to site manager for all Florida sites.",
+        "Diagnosed mechanical, electrical, sensor, software, wiring, and communication issues.",
+        "Worked independently at customer sites and documented issues, repairs, and solutions.",
+        "Improved team efficiency 6-15% through process optimization and faster escalation handling.",
+        "Built daily work plans for the team."
+      ]
+    },
+    {
+      "employer": "Riverbend Fabrication LLC",
+      "titles": [
+        "Owner",
+        "CNC Operator",
+        "Fabricator",
+        "CAD Designer"
+      ],
+      "location": "Fort Pierce, FL",
+      "start": "2016-05",
+      "end": "present",
+      "is_employer": true,
+      "bullets": [
+        "Owned and operated a custom fabrication and automotive restoration business focused on one-off builds.",
+        "Designed custom components in CAD and programmed and operated CNC equipment.",
+        "Used manual machining, welding, grinding, cutting, fitting, and assembly.",
+        "Built and maintained home-built 3D printers, including wiring, calibration, and repair.",
+        "Performed automotive electrical diagnostics on power, ground, relay, fuse, charging, starting, and sensor circuits.",
+        "Built lithium-ion battery packs for electric motorcycle conversions.",
+        "Restored classic vehicles to show-quality standards."
+      ]
+    },
+    {
+      "employer": "Pacific Pixel Studios",
+      "titles": [
+        "Game Developer",
+        "Unreal Engine Consultant"
+      ],
+      "location": "Seattle / Portland",
+      "start": "2012-06",
+      "end": "2016-02",
+      "is_employer": true,
+      "bullets": [
+        "Consulted on more than 30 technical projects.",
+        "Taught Unreal Engine workflows to development teams in Seattle and Portland.",
+        "Managed a team of 13 developers on contract projects."
+      ]
+    },
+    {
+      "employer": "Lantern Games",
+      "titles": [
+        "Lead Game Designer"
+      ],
+      "location": "Los Angeles, CA",
+      "start": "2009-04",
+      "end": "2012-05",
+      "is_employer": true,
+      "bullets": [
+        "Designed and pitched interactive technology projects to publishers and production partners."
+      ]
+    },
+    {
+      "employer": "Northpoint Interactive",
+      "titles": [
+        "Game Designer"
+      ],
+      "location": "Los Angeles, CA",
+      "start": "2004-02",
+      "end": "2009-03",
+      "is_employer": true,
+      "bullets": [
+        "Contributed to six shipped action and open-world titles.",
+        "Designed levels, missions, gameplay systems, and open-world environments.",
+        "Worked directly with a licensor on lore-accurate game experiences."
+      ]
+    },
+    {
+      "employer": "Independent AI work",
+      "titles": [
+        "AI automation"
+      ],
+      "location": "Fort Pierce, FL",
+      "is_employer": false,
+      "omit_dates": true,
+      "bullets": [
+        "Built agentic AI bots and the datasets those bots use.",
+        "Runs local LLMs in LM Studio and Ollama for coding and content work.",
+        "Built content pipelines for short-form video and music projects."
+      ],
+      "notes": "Not an employer. Do not print a start year unless a later profile sets omit_dates to false."
+    }
+  ],
+  "education": [
+    {
+      "institution": "Coastal Institute of Design",
+      "credential": "College Coursework",
+      "field": "3D Modeling & Animation",
+      "start_year": 1999,
+      "end_year": 2002,
+      "degree_awarded": false,
+      "location": "Charleston, SC"
+    },
+    {
+      "institution": "Lakeview High School",
+      "credential": "High School Diploma",
+      "degree_awarded": true
+    }
+  ],
+  "skills": [
+    {
+      "group": "CNC and machining",
+      "items": [
+        "CNC programming",
+        "CNC mill and lathe operation",
+        "Manual machining",
+        "Calipers, micrometers, and bore gauges",
+        "Reading drawings and technical specs"
+      ]
+    },
+    {
+      "group": "CAD and programs",
+      "items": [
+        "SolidWorks",
+        "AutoCAD",
+        "Autodesk Inventor",
+        "Rhinoceros 3D",
+        "Fusion 360",
+        "CAM programming"
+      ]
+    },
+    {
+      "group": "Fabrication",
+      "items": [
+        "MIG, TIG, and stick welding",
+        "Metal fabrication",
+        "Fixture and bracket fabrication",
+        "3D printer setup and calibration"
+      ]
+    },
+    {
+      "group": "Field service",
+      "items": [
+        "Autonomous machine troubleshooting",
+        "Field equipment setup and repair",
+        "Technical documentation",
+        "Fleet health tracking"
+      ]
+    },
+    {
+      "group": "Electrical",
+      "items": [
+        "Automotive electrical diagnostics",
+        "Wiring harnesses",
+        "Multimeters and schematics",
+        "Lithium-ion battery packs"
+      ]
+    },
+    {
+      "group": "Software and games",
+      "items": [
+        "Unreal Engine",
+        "Level and gameplay design",
+        "Python",
+        "C++",
+        "Windows, Mac, and Linux"
+      ]
+    },
+    {
+      "group": "AI and automation",
+      "items": [
+        "Prompt writing",
+        "Model output evaluation",
+        "Local LLMs",
+        "Ollama",
+        "LM Studio",
+        "Agent workflows"
+      ]
+    }
+  ],
+  "programs": [
+    "SolidWorks",
+    "AutoCAD",
+    "Fusion 360",
+    "Unreal Engine",
+    "Python",
+    "C++",
+    "Ollama",
+    "LM Studio"
+  ],
+  "credits": [
+    {
+      "title": "Skyline Racers II",
+      "year": 2007,
+      "role": "Designer",
+      "source": "MobyGames"
+    },
+    {
+      "title": "Skyline Racers",
+      "role": "Production Tester",
+      "source": "IGDB"
+    }
+  ],
+  "languages": [
+    "English",
+    "Spanish"
+  ],
+  "honesty": {
+    "never_claim": [
+      "PLC",
+      "C#",
+      "bachelor's degree",
+      "FAA Part 107",
+      "CDL",
+      "forklift",
+      "UE4 Blueprints",
+      "Fanuc",
+      "GD&T",
+      "USCG OUPV",
+      "captain's license",
+      "CAN bus",
+      "SOLIDWORKS Electrical",
+      "oscilloscope",
+      "LiDAR",
+      "GNSS",
+      "security clearance"
+    ],
+    "not_held": [
+      "FAA Part 107",
+      "security clearance",
+      "bachelor's degree",
+      "PLC"
+    ],
+    "needs_confirmation": [
+      "soldering",
+      "crimping",
+      "drone flight hours",
+      "night availability",
+      "holiday availability"
+    ],
+    "rules": [
+      "Never invent experience, credentials, metrics, employers, dates, roles, or year counts.",
+      "Never change canonical dates or titles.",
+      "FPV is simulator only.",
+      "Do not state a start year for independent AI work while omit_dates is true.",
+      "Decline EEO questions.",
+      "Never enter an SSN or a birthdate."
+    ]
+  },
+  "form_answers": {
+    "desired_pay": "$80,000",
+    "education": "High School Diploma - Lakeview High School. College coursework in 3D Modeling and Animation at Coastal Institute of Design, 1999-2002, no degree.",
+    "clearance": "None held.",
+    "sponsorship": "No",
+    "relocate": "No",
+    "eeo": "I do not wish to answer"
+  },
+  "categories": [
+    {
+      "key": "general",
+      "active": true,
+      "keywords": [
+        "cnc machinist",
+        "field service technician",
+        "fabricator",
+        "prototype technician",
+        "robotics technician"
+      ],
+      "exclude_keywords": [
+        "PLC programmer",
+        "senior software engineer",
+        "nurse",
+        "sales",
+        "CDL driver"
+      ],
+      "salary_floor": 70000,
+      "max_distance_miles": 60
+    },
+    {
+      "key": "drone_part107",
+      "active": true,
+      "keywords": [
+        "drone technician",
+        "uas technician",
+        "part 107"
+      ],
+      "exclude_keywords": [
+        "military pilot",
+        "helicopter pilot"
+      ],
+      "salary_floor": 70000
+    },
+    {
+      "key": "game_designer",
+      "active": true,
+      "keywords": [
+        "game designer",
+        "level designer",
+        "unreal"
+      ],
+      "exclude_keywords": [
+        "graphic designer",
+        "ux designer",
+        "nurse"
+      ],
+      "salary_floor": 70000
+    },
+    {
+      "key": "ai_remote",
+      "active": true,
+      "keywords": [
+        "prompt engineer",
+        "ai trainer",
+        "ai automation",
+        "vibe coding"
+      ],
+      "exclude_keywords": [
+        "senior software engineer",
+        "staff engineer",
+        "ml engineer",
+        "research scientist",
+        "data scientist",
+        "nurse"
+      ],
+      "salary_floor": 70000,
+      "gig_hourly_floor": 34
+    }
+  ]
+}
