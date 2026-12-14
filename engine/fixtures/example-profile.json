@@ -7,15 +7,15 @@
     "linkedin_url": "https://www.linkedin.com/in/jordan-rivera-example",
     "address": {
       "street": "{{STREET_ADDRESS}}",
-      "city": "Fort Pierce",
-      "region": "FL",
+      "city": "Madison",
+      "region": "WI",
       "postal_code": "{{ZIP}}",
       "country": "US"
     }
   },
   "summaries": {
-    "base": "Hands-on prototype builder, CNC operator, CAD designer, fabricator, and field technician. Experience includes CNC programming and operation, CAD design, custom fabrication, 3D printing, lithium-ion battery systems, and field repair of autonomous machines.",
-    "alt": "Senior technical engineer and game developer with work across Unreal Engine consulting, CNC fabrication, and field operations."
+    "base": "Lab and quality technician with hands-on experience in sample preparation, instrument calibration, and documentation. Comfortable with inventory control, spreadsheets, and keeping a busy lab on schedule.",
+    "alt": "Detail-focused laboratory assistant and records coordinator who likes clear procedures, careful measurements, and tidy data."
   },
   "work_authorization": {
     "share_sensitive": false,
@@ -25,9 +25,9 @@
     "veteran": false,
     "non_compete": false,
     "willing_to_relocate": false,
-    "valid_passport": true,
+    "valid_passport": false,
     "drivers_license": true,
-    "can_travel_50_pct_plus": true,
+    "can_travel_50_pct_plus": false,
     "background_check_authorized": true,
     "clearance": "none",
     "eeo": "decline",
@@ -35,284 +35,230 @@
   },
   "compensation": {
     "currency": "USD",
-    "salary_floor_annual": 70000,
-    "desired_pay_annual": 80000,
-    "gig_hourly_floor": 34
+    "salary_floor_annual": 48000,
+    "desired_pay_annual": 56000,
+    "gig_hourly_floor": 26
   },
   "location": {
-    "home_city": "Fort Pierce",
-    "home_region": "FL",
+    "home_city": "Madison",
+    "home_region": "WI",
     "country": "US",
-    "max_distance_miles": 60,
-    "local_place_pattern": "fort pierce|port st|saint lucie|st\\.?\\s*lucie|stuart|vero|palm city|jupiter|sebastian|okeechobee|hobe|jensen|tequesta|palm beach|riviera|juno|indiantown|loxahatchee",
+    "max_distance_miles": 35,
+    "local_place_pattern": "madison|middleton|fitchburg|sun prairie|cottage grove|waunakee|monona|stoughton|deforest|mcfarland",
     "remote_ok": true,
     "relocate": false,
-    "availability": "Mon-Fri 7am-4pm, plus weekends",
-    "commute_note": "Can commute locally",
-    "lift_lb_max": 50
+    "availability": "Weekday day shifts, occasional Saturday mornings",
+    "commute_note": "Prefers jobs within a short drive or bus ride",
+    "lift_lb_max": 40
   },
   "experience": [
     {
-      "employer": "Fieldline Robotics",
+      "employer": "Lakeshore Testing Labs",
       "titles": [
-        "Operations Engineer",
-        "Field Technician",
-        "Site Manager"
+        "Laboratory Technician",
+        "Sample Receiving Lead"
       ],
-      "location": "Vero Beach, FL",
-      "start": "2024-03",
+      "location": "Middleton, WI",
+      "start": "2022-08",
       "end": "present",
       "is_employer": true,
       "bullets": [
-        "Maintained, deployed, troubleshot, and repaired autonomous industrial machines in field environments.",
-        "Promoted from an entry-level field role to site manager for all Florida sites.",
-        "Diagnosed mechanical, electrical, sensor, software, wiring, and communication issues.",
-        "Worked independently at customer sites and documented issues, repairs, and solutions.",
-        "Improved team efficiency 6-15% through process optimization and faster escalation handling.",
-        "Built daily work plans for the team."
+        "Logged, labeled, and prepared water and soil samples for analysis.",
+        "Calibrated pipettes and bench balances on a weekly schedule and recorded the results.",
+        "Trained four new technicians on sample receiving and labeling procedures.",
+        "Kept chain-of-custody records accurate and complete.",
+        "Cut average sample turnaround by 12% by reorganizing the receiving bench."
       ]
     },
     {
-      "employer": "Riverbend Fabrication LLC",
+      "employer": "Maple Street Grocers",
       "titles": [
-        "Owner",
-        "CNC Operator",
-        "Fabricator",
-        "CAD Designer"
+        "Inventory Coordinator",
+        "Stock Associate"
       ],
-      "location": "Fort Pierce, FL",
-      "start": "2016-05",
-      "end": "present",
+      "location": "Madison, WI",
+      "start": "2018-09",
+      "end": "2022-07",
       "is_employer": true,
       "bullets": [
-        "Owned and operated a custom fabrication and automotive restoration business focused on one-off builds.",
-        "Designed custom components in CAD and programmed and operated CNC equipment.",
-        "Used manual machining, welding, grinding, cutting, fitting, and assembly.",
-        "Built and maintained home-built 3D printers, including wiring, calibration, and repair.",
-        "Performed automotive electrical diagnostics on power, ground, relay, fuse, charging, starting, and sensor circuits.",
-        "Built lithium-ion battery packs for electric motorcycle conversions.",
-        "Restored classic vehicles to show-quality standards."
+        "Counted stock and reconciled inventory records in a spreadsheet each week.",
+        "Coordinated deliveries with suppliers and checked incoming orders for errors.",
+        "Set up shelf labels and price changes across three store departments.",
+        "Helped train seasonal staff on scanning and stocking routines."
       ]
     },
     {
-      "employer": "Pacific Pixel Studios",
+      "employer": "Bright Path Tutoring",
       "titles": [
-        "Game Developer",
-        "Unreal Engine Consultant"
+        "Scheduling Assistant"
       ],
-      "location": "Seattle / Portland",
-      "start": "2012-06",
-      "end": "2016-02",
+      "location": "Madison, WI",
+      "start": "2015-01",
+      "end": "2018-08",
       "is_employer": true,
       "bullets": [
-        "Consulted on more than 30 technical projects.",
-        "Taught Unreal Engine workflows to development teams in Seattle and Portland.",
-        "Managed a team of 13 developers on contract projects."
+        "Scheduled tutoring sessions for more than 45 students each term.",
+        "Answered parent questions by phone and email.",
+        "Kept attendance records and prepared monthly reports."
       ]
     },
     {
-      "employer": "Lantern Games",
+      "employer": "Juniper Community Library",
       "titles": [
-        "Lead Game Designer"
+        "Library Aide"
       ],
-      "location": "Los Angeles, CA",
-      "start": "2009-04",
-      "end": "2012-05",
+      "location": "Fitchburg, WI",
+      "start": "2013-06",
+      "end": "2014-12",
       "is_employer": true,
       "bullets": [
-        "Designed and pitched interactive technology projects to publishers and production partners."
+        "Shelved materials and helped visitors find books and records."
       ]
     },
     {
-      "employer": "Northpoint Interactive",
+      "employer": "Corner Cafe",
       "titles": [
-        "Game Designer"
+        "Shift Lead"
       ],
-      "location": "Los Angeles, CA",
-      "start": "2004-02",
-      "end": "2009-03",
+      "location": "Madison, WI",
+      "start": "2011-05",
+      "end": "2013-05",
       "is_employer": true,
       "bullets": [
-        "Contributed to six shipped action and open-world titles.",
-        "Designed levels, missions, gameplay systems, and open-world environments.",
-        "Worked directly with a licensor on lore-accurate game experiences."
+        "Opened and closed the cafe and balanced the register at the end of each shift.",
+        "Trained new staff on drink preparation and food safety basics."
       ]
     },
     {
-      "employer": "Independent AI work",
+      "employer": "Volunteer community garden",
       "titles": [
-        "AI automation"
+        "Volunteer coordinator"
       ],
-      "location": "Fort Pierce, FL",
+      "location": "Madison, WI",
       "is_employer": false,
       "omit_dates": true,
       "bullets": [
-        "Built agentic AI bots and the datasets those bots use.",
-        "Runs local LLMs in LM Studio and Ollama for coding and content work.",
-        "Built content pipelines for short-form video and music projects."
+        "Organized volunteer sign-ups and weekend work days.",
+        "Kept a shared spreadsheet of plots, tools, and supplies."
       ],
       "notes": "Not an employer. Do not print a start year unless a later profile sets omit_dates to false."
     }
   ],
   "education": [
     {
-      "institution": "Coastal Institute of Design",
+      "institution": "Lakeside Community College",
       "credential": "College Coursework",
-      "field": "3D Modeling & Animation",
-      "start_year": 1999,
-      "end_year": 2002,
+      "field": "Laboratory Science",
+      "start_year": 2016,
+      "end_year": 2018,
       "degree_awarded": false,
-      "location": "Charleston, SC"
+      "location": "Madison, WI"
     },
     {
-      "institution": "Lakeview High School",
+      "institution": "Northgate High School",
       "credential": "High School Diploma",
       "degree_awarded": true
     }
   ],
   "skills": [
     {
-      "group": "CNC and machining",
+      "group": "Laboratory",
       "items": [
-        "CNC programming",
-        "CNC mill and lathe operation",
-        "Manual machining",
-        "Calipers, micrometers, and bore gauges",
-        "Reading drawings and technical specs"
+        "Sample preparation",
+        "Pipette and balance calibration",
+        "Chain-of-custody records",
+        "Lab safety and labeling",
+        "Basic microscopy"
       ]
     },
     {
-      "group": "CAD and programs",
+      "group": "Quality and records",
       "items": [
-        "SolidWorks",
-        "AutoCAD",
-        "Autodesk Inventor",
-        "Rhinoceros 3D",
-        "Fusion 360",
-        "CAM programming"
+        "Data entry",
+        "Inventory counts",
+        "Spreadsheet reports",
+        "Standard operating procedures"
       ]
     },
     {
-      "group": "Fabrication",
+      "group": "Office software",
       "items": [
-        "MIG, TIG, and stick welding",
-        "Metal fabrication",
-        "Fixture and bracket fabrication",
-        "3D printer setup and calibration"
+        "Microsoft Excel",
+        "Google Sheets",
+        "Microsoft Word",
+        "Scheduling software"
       ]
     },
     {
-      "group": "Field service",
+      "group": "Customer service",
       "items": [
-        "Autonomous machine troubleshooting",
-        "Field equipment setup and repair",
-        "Technical documentation",
-        "Fleet health tracking"
+        "Phone and email support",
+        "Scheduling",
+        "Training new staff"
       ]
     },
     {
-      "group": "Electrical",
+      "group": "Retail operations",
       "items": [
-        "Automotive electrical diagnostics",
-        "Wiring harnesses",
-        "Multimeters and schematics",
-        "Lithium-ion battery packs"
+        "Stock receiving",
+        "Register balancing",
+        "Supplier orders"
       ]
     },
     {
-      "group": "Software and games",
+      "group": "Data review",
       "items": [
-        "Unreal Engine",
-        "Level and gameplay design",
-        "Python",
-        "C++",
-        "Windows, Mac, and Linux"
-      ]
-    },
-    {
-      "group": "AI and automation",
-      "items": [
-        "Prompt writing",
-        "Model output evaluation",
-        "Local LLMs",
-        "Ollama",
-        "LM Studio",
-        "Agent workflows"
+        "Ranking and labeling text samples",
+        "Checking records for accuracy",
+        "Following written guidelines"
       ]
     }
   ],
   "programs": [
-    "SolidWorks",
-    "AutoCAD",
-    "Fusion 360",
-    "Unreal Engine",
-    "Python",
-    "C++",
-    "Ollama",
-    "LM Studio"
+    "Microsoft Excel",
+    "Google Sheets",
+    "Microsoft Word"
   ],
-  "credits": [
-    {
-      "title": "Skyline Racers II",
-      "year": 2007,
-      "role": "Designer",
-      "source": "MobyGames"
-    },
-    {
-      "title": "Skyline Racers",
-      "role": "Production Tester",
-      "source": "IGDB"
-    }
-  ],
+  "credits": [],
   "languages": [
-    "English",
-    "Spanish"
+    "English"
   ],
   "honesty": {
     "never_claim": [
-      "PLC",
-      "C#",
       "bachelor's degree",
-      "FAA Part 107",
-      "CDL",
+      "master's degree",
+      "PhD",
+      "HPLC",
+      "mass spectrometry",
+      "PCR",
+      "phlebotomy",
       "forklift",
-      "UE4 Blueprints",
-      "Fanuc",
-      "GD&T",
-      "USCG OUPV",
-      "captain's license",
-      "CAN bus",
-      "SOLIDWORKS Electrical",
-      "oscilloscope",
-      "LiDAR",
-      "GNSS",
-      "security clearance"
+      "CDL",
+      "notary",
+      "Six Sigma",
+      "project management certification"
     ],
     "not_held": [
-      "FAA Part 107",
-      "security clearance",
       "bachelor's degree",
-      "PLC"
+      "phlebotomy",
+      "Six Sigma"
     ],
     "needs_confirmation": [
-      "soldering",
-      "crimping",
-      "drone flight hours",
-      "night availability",
-      "holiday availability"
+      "weekend availability",
+      "evening shifts",
+      "supervisory experience"
     ],
     "rules": [
       "Never invent experience, credentials, metrics, employers, dates, roles, or year counts.",
       "Never change canonical dates or titles.",
-      "FPV is simulator only.",
-      "Do not state a start year for independent AI work while omit_dates is true.",
+      "Only list skills that appear in this profile.",
       "Decline EEO questions.",
       "Never enter an SSN or a birthdate."
     ]
   },
   "form_answers": {
-    "desired_pay": "$80,000",
-    "education": "High School Diploma - Lakeview High School. College coursework in 3D Modeling and Animation at Coastal Institute of Design, 1999-2002, no degree.",
+    "desired_pay": "$56,000",
+    "education": "College coursework in Laboratory Science at Lakeside Community College, 2016-2018, no degree. High School Diploma, Northgate High School.",
     "clearance": "None held.",
     "sponsorship": "No",
     "relocate": "No",
@@ -323,59 +269,56 @@
       "key": "general",
       "active": true,
       "keywords": [
-        "cnc machinist",
-        "field service technician",
-        "fabricator",
-        "prototype technician",
-        "robotics technician"
+        "laboratory technician",
+        "lab assistant",
+        "quality technician",
+        "inventory coordinator",
+        "sample receiving"
       ],
       "exclude_keywords": [
-        "PLC programmer",
-        "senior software engineer",
+        "registered nurse",
         "nurse",
         "sales",
-        "CDL driver"
+        "CDL driver",
+        "senior software engineer"
       ],
-      "salary_floor": 70000,
-      "max_distance_miles": 60
+      "salary_floor": 48000,
+      "max_distance_miles": 35
     },
     {
-      "key": "drone_part107",
+      "key": "office_admin",
       "active": true,
       "keywords": [
-        "drone technician",
-        "uas technician",
-        "part 107"
+        "administrative assistant",
+        "records clerk",
+        "scheduler",
+        "data entry"
       ],
       "exclude_keywords": [
-        "military pilot",
-        "helicopter pilot"
+        "executive assistant to the ceo"
       ],
-      "salary_floor": 70000
+      "salary_floor": 48000
     },
     {
-      "key": "game_designer",
+      "key": "retail_ops",
       "active": true,
       "keywords": [
-        "game designer",
-        "level designer",
-        "unreal"
+        "stock associate",
+        "inventory specialist",
+        "receiving clerk"
       ],
       "exclude_keywords": [
-        "graphic designer",
-        "ux designer",
-        "nurse"
+        "store manager"
       ],
-      "salary_floor": 70000
+      "salary_floor": 48000
     },
     {
       "key": "ai_remote",
       "active": true,
       "keywords": [
-        "prompt engineer",
         "ai trainer",
-        "ai automation",
-        "vibe coding"
+        "data annotation",
+        "prompt"
       ],
       "exclude_keywords": [
         "senior software engineer",
@@ -385,8 +328,8 @@
         "data scientist",
         "nurse"
       ],
-      "salary_floor": 70000,
-      "gig_hourly_floor": 34
+      "salary_floor": 48000,
+      "gig_hourly_floor": 26
     }
   ]
 }

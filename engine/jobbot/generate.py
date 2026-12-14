@@ -865,7 +865,7 @@ def _with_profile_education(resume: str, letter: str, education: str, profile: d
     """Put the template's Education section back. The model never words schooling (issue 144).
 
     Live, llama-3.1-8b rewrote "College Coursework ... (no degree)" as "completed coursework at
-    Coastal Institute of Design", and the honesty check refused the draft. So the section
+    Lakeside Community College", and the honesty check refused the draft. So the section
     is held back from the prompt, the model's own is removed, and any resume line or letter
     sentence about schooling is dropped.
     """

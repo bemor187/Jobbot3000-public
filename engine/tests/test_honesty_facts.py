@@ -45,15 +45,15 @@ RESUME_CHANGES = [
     ("{{EMAIL}}", "jordan.rivera@gmail.com", "email not on the profile"),
     ("linkedin.com/in/jordan-rivera-example", "linkedin.com/in/someoneelse", "web address not on the profile"),
     # issue 125: titles
-    ("Operations Engineer, ", "Director of Engineering, ", "title not on the profile"),
-    ("Lead Game Designer, Lantern Games", "Creative Director, Lantern Games", "title not on the profile"),
+    ("Laboratory Technician, ", "Director of Laboratory Services, ", "title not on the profile"),
+    ("Library Aide, Juniper Community Library", "Head Librarian, Juniper Community Library", "title not on the profile"),
     # issue 126: dates
-    ("May 2016", "March 2017", "date not on the profile"),
-    ("February 2016", "December 2018", "date not on the profile"),
+    ("September 2018", "March 2017", "date not on the profile"),
+    ("July 2022", "December 2019", "date not on the profile"),
     # issue 127: numbers
-    ("more than 30 technical", "more than 300 technical", "number not on the profile"),
+    ("more than 45 students", "more than 450 students", "number not on the profile"),
     # issue 128: degrees and certifications
-    ("College Coursework, 3D", "Bachelor of Fine Arts, 3D", "credential not on the profile"),
+    ("College Coursework, Laboratory", "Bachelor of Science, Laboratory", "credential not on the profile"),
     ("### Education", "### Licenses\n\n- AWS Certified Welder\n\n### Education", "credential not on the profile"),
     (" (no degree)", "", "without saying no degree was awarded"),
 ]
@@ -71,10 +71,10 @@ def test_changed_resume_fact_is_refused(profile, clean, old, new, expected):
 @pytest.mark.parametrize(
     ("sentence", "expected"),
     [
-        ("At Fieldline Robotics I cut downtime by 40% across 12 sites.", "number not on the profile"),
+        ("At Lakeshore Testing Labs I cut turnaround by 37% across 19 benches.", "number not on the profile"),
         ("I managed a $2.5M shop budget.", "number not on the profile"),
         ("I hold a bachelor's degree in mechanical engineering.", "banned claim"),
-        ("I am an AWS certified welder.", "credential not on the profile"),
+        ("I am a certified phlebotomy technician.", "credential not on the profile"),
         ("Reach me at jordan@example.com or 555-123-4567.", "email not on the profile"),
         ("I have worked here since June 2019.", "date not on the profile"),
     ],
@@ -91,8 +91,8 @@ def test_placeholders_and_profile_facts_pass(profile, clean):
     resume = documents["resume_markdown"].replace("{{PHONE}}", "[PHONE]").replace("{{EMAIL}}", "[EMAIL]")
     letter = (
         documents["cover_letter_markdown"]
-        + "\n\nI consulted on more than 30 technical projects and improved team efficiency 6-15%."
-        + " I have a valid driver's license. The posting lists $76,000 per year."
+        + "\n\nI scheduled tutoring sessions for more than 45 students each term and cut average sample turnaround by 12%."
+        + " I have a valid driver's license. The posting lists $54,000 per year."
     )
     assert honesty.check_facts(resume, letter, profile, job) == []
 
@@ -127,7 +127,7 @@ def test_live_reply_with_invented_contact_falls_back_to_template(monkeypatch, pr
 def test_refused_draft_reasons_are_in_the_notes(monkeypatch, profile, jobs):
     job = _job(jobs, "CNC Machinist")
     documents = generate.build_packet(profile, job, use_ollama=False)["documents"]
-    invented = documents["resume_markdown"].replace("more than 30 technical", "more than 300 technical")
+    invented = documents["resume_markdown"].replace("more than 45 students", "more than 450 students")
     monkeypatch.setattr(
         generate,
         "_gated_draft",
@@ -138,7 +138,7 @@ def test_refused_draft_reasons_are_in_the_notes(monkeypatch, profile, jobs):
     notes = packet["documents"]["notes_markdown"]
     assert packet["generator"] == "template" and packet["ollama_rejected"] is True
     assert "## Model draft refused" in notes
-    assert "number not on the profile: 300" in notes
+    assert "number not on the profile: 450" in notes
     assert "300 technical" not in packet["documents"]["resume_markdown"]
 
 

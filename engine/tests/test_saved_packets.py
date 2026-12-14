@@ -23,7 +23,7 @@ def test_api_lists_saved_packets_for_one_profile(client, profile, jobs):
     assert listed.status_code == 200, listed.text
     rows = listed.json()["documents"]
     assert {row["title"] for row in rows} == {"CNC Machinist", "LiDAR Technician I"}
-    assert {row["company"] for row in rows} == {"Harbor Prototypes", "WGI"}
+    assert {row["company"] for row in rows} == {"Harbor Sample Labs", "Northwind Analytics"}
     for row in rows:
         assert set(row) == {"id", "title", "company", "decision", "created_at"}
         assert row["decision"]["status"] in {"to_apply", "manual_review"}

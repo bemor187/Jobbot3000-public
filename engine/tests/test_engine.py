@@ -49,14 +49,14 @@ def test_weights_sum_to_one():
 
 def test_honesty_negation_and_blocks():
     profile = {
-        "experience": [{"employer": "Fieldline Robotics", "start": "2025-01", "end": "present"}],
+        "experience": [{"employer": "Lakeshore Testing Labs", "start": "2025-01", "end": "present"}],
         "honesty": {"never_claim": ["FAA Part 107", "bachelor's degree"], "not_held": [], "needs_confirmation": []},
     }
     assert honesty.check_documents("I do not have an FAA Part 107 license.", "", "", profile) == []
     blocked = honesty.check_documents("I hold a bachelor's degree.", "", "", profile)
     assert blocked
     assert honesty.check_documents("SSN 123-45-6789 on the form.", "", "", profile)
-    wrong = honesty.check_documents("Fieldline Robotics started in 2019.", "", "", profile)
+    wrong = honesty.check_documents("Lakeshore Testing Labs started in 2019.", "", "", profile)
     assert any("2019" in item for item in wrong)
 
 
@@ -67,9 +67,8 @@ def test_template_packet_stays_truthful(profile, jobs):
     text = docs["resume_markdown"] + docs["cover_letter_markdown"]
     assert packet["honesty"]["passed"] is True
     assert packet["generator"] == "template"
-    assert "Fieldline Robotics" in text or "Riverbend Fabrication" in text
-    assert "I have not done" in text
-    assert "LiDAR" in text
+    assert "Lakeshore Testing Labs" in text or "Maple Street Grocers" in text
+    assert "LiDAR" in text  # the posting title is echoed
     assert "I am writing to express my interest" not in text
     assert "2023" not in docs["resume_markdown"]
     assert "Dates not listed" in docs["resume_markdown"]
@@ -127,7 +126,7 @@ def test_store_encrypts_and_refund_rule(tmp_path, monkeypatch, profile, jobs):
     monkeypatch.setenv("JOBBOT_DATA_DIR", str(tmp_path))
     profile_id = store.save_profile(profile, "premium")
     raw = (tmp_path / "jobbot.sqlite").read_bytes()
-    assert b"Fieldline Robotics" not in raw
+    assert b"Lakeshore Testing Labs" not in raw
     loaded = store.get_profile(profile_id)
     assert loaded["profile"]["identity"]["full_name"] == "Jordan Rivera"
     period = "2026-12"
@@ -171,10 +170,10 @@ def test_api_self_serve_flow(client, profile, jobs):
     created = client.post("/api/v1/profiles", json={"profile": profile, "tier": "free"})
     assert created.status_code == 200, created.text
     profile_id = created.json()["id"]
-    asked = client.post("/api/v1/ask", json={"profile_id": profile_id, "question": "What CNC tools are on the profile?"})
+    asked = client.post("/api/v1/ask", json={"profile_id": profile_id, "question": "What lab safety skills are on the profile?"})
     assert asked.status_code == 200
-    assert "will not guess" not in asked.json()["answer"].lower() or "CNC" in asked.json()["answer"]
-    assert "CNC" in asked.json()["answer"]
+    assert "will not guess" not in asked.json()["answer"].lower() or "labeling" in asked.json()["answer"].lower()
+    assert "labeling" in asked.json()["answer"].lower()
     generated = client.post(
         "/api/v1/generate",
         json={

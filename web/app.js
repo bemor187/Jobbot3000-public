@@ -191,7 +191,7 @@ const STEPS = [
   {
     field: "floor",
     question: "What yearly pay are you aiming for?",
-    hint: "Jobs that clearly pay less are held back. Numbers only, like 70000.",
+    hint: "Jobs that clearly pay less are held back. Numbers only, like 48000.",
     inputmode: "numeric",
   },
   { field: "employer", question: "Who did you work for most recently?", hint: "One employer is enough to start." },
@@ -261,7 +261,7 @@ function profileFromForm(base) {
   const profile = base || {
     schema_version: "1.0.0",
     identity: {},
-    compensation: { currency: "USD", salary_floor_annual: 70000, desired_pay_annual: 80000 },
+    compensation: { currency: "USD", salary_floor_annual: 48000, desired_pay_annual: 56000 },
     location: { home_city: "", remote_ok: true, relocate: false },
     experience: [],
     education: [],

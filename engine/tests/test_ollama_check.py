@@ -21,7 +21,7 @@ def test_checker_rejects_an_invented_employer(profile, jobs):
     earlier = resume.replace("### Skills", "Earlier: Producer, Fake Games Inc\n\n### Skills", 1)
     assert honesty.check_employers(earlier, profile)
     # Dropping a trailing LLC from a real employer is not an invention.
-    short = resume.replace("### Skills", "#### Fabricator, Riverbend Fabrication\n\n### Skills", 1)
+    short = resume.replace("### Skills", "#### Stock Associate, Maple Street Grocers\n\n### Skills", 1)
     assert honesty.check_employers(short, profile) == []
 
 

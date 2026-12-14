@@ -55,7 +55,7 @@ def test_a_push_range_with_options_is_split(monkeypatch):
     "line",
     [
         "Contact ada@example.com or jordan@Example.com",
-        "Fort Pierce, FL | (555) 123-4567 | {{EMAIL}}",
+        "Madison, WI | (555) 123-4567 | {{EMAIL}}",
         "Office 772-555-0199",
         "JOBBOT_SMTP_FROM=you@gmail.com",
         "monkeypatch.setenv('JOBBOT_OLLAMA_URL', 'http://100.64.0.7:1234')",

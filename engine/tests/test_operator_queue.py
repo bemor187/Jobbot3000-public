@@ -35,7 +35,7 @@ def test_operator_queue_lists_waiting_rows_across_profiles(client, profile, jobs
     rows = body["package_ready"]
     assert [row["id"] for row in rows] == [first["application"]["id"], second["application"]["id"]]
     assert [row["profile_name"] for row in rows] == ["Ada Candidate", "Bo Candidate"]
-    assert rows[0]["company"] == "Harbor Prototypes"
+    assert rows[0]["company"] == "Harbor Sample Labs"
     assert rows[0]["decision_status"] in {"to_apply", "manual_review"}
     assert rows[0]["document_id"] == first["packet"]["id"]
     for row in rows:

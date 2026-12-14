@@ -32,7 +32,7 @@ An example that validates is `engine/fixtures/example-profile.json`. It is a fic
 
 ## Job posting
 
-Required: `title`, `description`. Pay may be `pay_annual`, `pay_hourly`, or a `$70,000` / `$34/hr` phrase inside `description` or `pay_text`. `operator_approved: true` records a human override to prepare a packet even when the score or the floor would hold it.
+Required: `title`, `description`. Pay may be `pay_annual`, `pay_hourly`, or a `$54,000` / `$34/hr` phrase inside `description` or `pay_text`. `operator_approved: true` records a human override to prepare a packet even when the score or the floor would hold it.
 
 ## Generate handoff
 
@@ -57,7 +57,7 @@ The folder receives `resume.md`, `cover_letter.md`, `notes.md`, `result.json`, `
   "job": {
     "title": "CNC Machinist",
     "company": "Example Shop",
-    "location": "Fort Pierce, FL",
+    "location": "Madison, WI",
     "description": "Program and operate CNC mills. $75,000 per year."
   },
   "options": { "use_ollama": true }

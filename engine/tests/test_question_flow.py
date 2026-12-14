@@ -10,8 +10,8 @@ def test_api_saves_the_profile_the_question_flow_builds(client):
     answers = {
         "schema_version": "1.0.0",
         "identity": {"full_name": "Ada Candidate"},
-        "compensation": {"currency": "USD", "salary_floor_annual": 65000, "desired_pay_annual": 80000},
-        "location": {"home_city": "Fort Pierce", "remote_ok": True, "relocate": False},
+        "compensation": {"currency": "USD", "salary_floor_annual": 65000, "desired_pay_annual": 56000},
+        "location": {"home_city": "Madison", "remote_ok": True, "relocate": False},
         "experience": [
             {
                 "employer": "Harbor Prototypes",

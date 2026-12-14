@@ -209,7 +209,7 @@ def test_model_never_sees_or_writes_the_contact_lines(monkeypatch, profile, jobs
     """Issue 124: small models fill {{PHONE}} and {{EMAIL}} with made-up ones."""
     job = _job(jobs, "CNC Machinist")
     draft = _clean(profile, job)
-    invented = "Jordan Rivera\nFort Pierce, FL | (555) 123-4567 | jordan.rivera@gmail.com\n\n"
+    invented = "Jordan Rivera\nMadison, WI | (555) 123-4567 | jordan.rivera@gmail.com\n\n"
     draft["resume_markdown"] = invented + draft["resume_markdown"].split("\n## ", 1)[1].join(["## ", ""])
     draft["cover_letter_markdown"] = "Dear Hiring Team,\n\nI build parts.\n\nSincerely,\nJordan Rivera\n(555) 123-4567"
     packet, server = _run(monkeypatch, profile, job, json.dumps(draft))
@@ -220,42 +220,42 @@ def test_model_never_sees_or_writes_the_contact_lines(monkeypatch, profile, jobs
     letter = packet["documents"]["cover_letter_markdown"]
     assert packet["generator"] == "ollama", packet["honesty"]
     assert "555" not in resume and "gmail" not in resume and "555" not in letter
-    assert resume.startswith("# Jordan Rivera\n\nFort Pierce, FL | {{PHONE}} | {{EMAIL}}")
+    assert resume.startswith("# Jordan Rivera\n\nMadison, WI | {{PHONE}} | {{EMAIL}}")
     assert letter.rstrip().endswith("www.linkedin.com/in/jordan-rivera-example")
-    assert "Sincerely,\nJordan Rivera\nFort Pierce, FL | {{PHONE}} | {{EMAIL}}" in letter
+    assert "Sincerely,\nJordan Rivera\nMadison, WI | {{PHONE}} | {{EMAIL}}" in letter
 
 
 EDUCATION_SECTION = (
     "### Education\n\n"
-    "- College Coursework, 3D Modeling & Animation - Coastal Institute of Design, 1999-2002 (no degree)\n"
-    "- High School Diploma - Lakeview High School"
+    "- College Coursework, Laboratory Science - Lakeside Community College, 2016-2018 (no degree)\n"
+    "- High School Diploma - Northgate High School"
 )
 
 
 def test_model_never_sees_or_words_education(monkeypatch, profile, jobs):
-    """Issue 144: the model wrote 'completed coursework at the Coastal Institute of Design' without 'no degree'."""
+    """Issue 144: the model wrote 'completed coursework at the Lakeside Community College' without 'no degree'."""
     job = _job(jobs, "CNC Machinist")
     draft = _clean(profile, job)
     body = draft["resume_markdown"].split("### Education", 1)[0].rstrip()
     draft["resume_markdown"] = (
-        body.replace("### Skills", "### Education\n\n- Completed coursework at Coastal Institute of Design\n\n### Skills")
-        + "\n\n- Studied at Coastal Institute of Design.\n"
+        body.replace("### Skills", "### Education\n\n- Completed coursework at Lakeside Community College\n\n### Skills")
+        + "\n\n- Studied at Lakeside Community College.\n"
     )
     draft["cover_letter_markdown"] = (
-        "Dear Hiring Team,\n\nI run CNC mills. I completed coursework in 3D Modeling at Coastal Institute"
-        " of Design. I weld.\n\nI hold a High School Diploma.\n\nSincerely,\nJordan Rivera"
+        "Dear Hiring Team,\n\nI prepare samples. I completed coursework in Laboratory Science at Lakeside Community"
+        " College. I keep records.\n\nI hold a High School Diploma.\n\nSincerely,\nJordan Rivera"
     )
     packet, server = _run(monkeypatch, profile, job, json.dumps(draft))
     prompt = server.requests[0]["messages"][0]["content"]
-    assert "Coastal Institute" not in prompt and "Lakeview" not in prompt
+    assert "Lakeside Community College" not in prompt and "Northgate" not in prompt
     resume = packet["documents"]["resume_markdown"]
     letter = packet["documents"]["cover_letter_markdown"]
     assert packet["generator"] == "ollama", packet["honesty"]
     assert resume.rstrip().endswith(EDUCATION_SECTION)
-    assert resume.count("### Education") == 1 and resume.count("Coastal Institute") == 1
+    assert resume.count("### Education") == 1 and resume.count("Lakeside Community College") == 1
     assert "Completed coursework" not in resume and "Studied at" not in resume
     assert "coursework" not in letter.lower() and "diploma" not in letter.lower()
-    assert "I run CNC mills. I weld." in letter
+    assert "I prepare samples. I keep records." in letter
 
 
 def test_a_stated_degree_gap_stays_in_the_letter(profile):

@@ -24,10 +24,10 @@ def test_long_posting_keeps_the_role_and_drops_the_boilerplate():
     core = generate.core_posting(description)
     assert len(core) <= generate.POSTING_TRIM_CHARS < len(description)
     for kept in (
-        "Program and operate CNC mills and lathes",
-        "check parts with calipers, micrometers and bore gauges",
-        "MIG and TIG welding experience preferred",
-        "$76,000 per year",
+        "Log, label and prepare water and soil samples",
+        "Calibrate pipettes and bench balances",
+        "Experience with sample receiving preferred",
+        "$54,000 per year",
     ):
         assert kept in core
     for dropped in ("401(k)", "equal opportunity employer", "family-owned", "daily safety huddles", "people-first"):
@@ -59,6 +59,6 @@ def test_prompt_gets_the_core_and_the_check_reads_the_whole_posting(monkeypatch,
     finally:
         server.close()
     prompt = server.requests[0]["messages"][0]["content"]
-    assert "Program and operate CNC mills and lathes" in prompt
+    assert "Log, label and prepare water and soil samples" in prompt
     assert "401(k)" not in prompt and "equal opportunity" not in prompt.lower()
     assert packet["generator"] == "ollama"

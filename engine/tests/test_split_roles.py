@@ -13,32 +13,32 @@ ada@example.com
 SUMMARY
 Builds and fixes machines.
 EXPERIENCE
-Fieldline Robotics — Operations Engineer    Jan 2025 – Present
-Vero Beach, FL
-- Maintained autonomous industrial machines.
-- Promoted to site manager.
-Riverbend Fabrication LLC | Fabricator | 2019 - 2024
+Lakeshore Testing Labs — Laboratory Technician    Jan 2025 – Present
+Middleton, WI
+- Prepared water and soil samples.
+- Trained new technicians.
+Maple Street Grocers LLC | Inventory Coordinator | 2019 - 2024
 • Ran the CNC mill and read drawings.
 • Built custom parts.
-Northpoint Interactive
-Lead Game Designer
+Bright Path Tutoring
+Scheduling Assistant
 03/2004 - 11/2009
-- Designed combat systems.
+- Scheduled tutoring sessions.
 EDUCATION
-Indian River State College
+Lakeside Community College
 """
 
 
 def test_split_roles_from_an_upload():
     roles = parse.split_roles(SPLIT_RESUME)
-    assert [role["employer"] for role in roles] == ["Fieldline Robotics", "Riverbend Fabrication LLC", "Northpoint Interactive"]
-    assert [role["titles"] for role in roles] == [["Operations Engineer"], ["Fabricator"], ["Lead Game Designer"]]
+    assert [role["employer"] for role in roles] == ["Lakeshore Testing Labs", "Maple Street Grocers LLC", "Bright Path Tutoring"]
+    assert [role["titles"] for role in roles] == [["Laboratory Technician"], ["Inventory Coordinator"], ["Scheduling Assistant"]]
     assert [(role["start"], role["end"]) for role in roles] == [
         ("2025-01", "present"),
         ("2019", "2024"),
         ("2004-03", "2009-11"),
     ]
-    assert roles[0]["location"] == "Vero Beach, FL"
+    assert roles[0]["location"] == "Middleton, WI"
     assert roles[1]["bullets"] == ["Ran the CNC mill and read drawings.", "Built custom parts."]
     assert all(role["needs_review"] == [] for role in roles)
     # Education is not a role.
@@ -77,9 +77,9 @@ def test_api_parse_returns_roles_for_docx_and_pdf(client, tmp_path):
     assert parsed.status_code == 200, parsed.text
     body = parsed.json()
     assert [role["employer"] for role in body["roles"]][:3] == [
-        "Fieldline Robotics",
-        "Riverbend Fabrication LLC",
-        "Northpoint Interactive",
+        "Lakeshore Testing Labs",
+        "Maple Street Grocers LLC",
+        "Bright Path Tutoring",
     ]
     assert body["draft_profile"]["experience"] == []
 
@@ -94,7 +94,7 @@ def test_api_parse_returns_roles_for_docx_and_pdf(client, tmp_path):
     with pdf_path.open("rb") as handle:
         from_pdf = client.post("/api/v1/parse", files={"file": ("resume.pdf", handle)}).json()
     assert [role["employer"] for role in from_pdf["roles"]] == [
-        "Fieldline Robotics",
-        "Riverbend Fabrication LLC",
-        "Northpoint Interactive",
+        "Lakeshore Testing Labs",
+        "Maple Street Grocers LLC",
+        "Bright Path Tutoring",
     ]

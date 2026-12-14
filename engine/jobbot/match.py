@@ -73,9 +73,9 @@ def _pay_component(annual: float | None, hourly: float | None) -> tuple[float, s
     if annual is not None:
         if annual >= 90000:
             return 10.0, ""
-        if annual >= 80000:
+        if annual >= 80_000:
             return 8.0, ""
-        if annual >= 70000:
+        if annual >= 70_000:
             return 7.0, ""
         return 4.0, "below floor"
     assert hourly is not None
