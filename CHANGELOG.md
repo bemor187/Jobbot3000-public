@@ -4,6 +4,14 @@
 
 ### Added
 
+- New prices: self-serve $9 and premium $49 a month, with a launch offer of 50% off each subscriber's first 3 months ($4.50 and $24.50). The Plan screen shows a 50% OFF badge, the full price crossed out beside the sale price and "First 3 months, then $9/$49 a month". Stripe checkout adds a matching 3-month 50% coupon to a profile's first subscription (decision 0009).
+- Draft terms of service and privacy policy in `docs/legal/`, matched to what the app stores and does, for the owner and a lawyer to review (issue #160). They are stand-in templates with no prices, linked from the page footer and shown at `/legal.html`.
+- A browser click-through test in headless Chromium (Playwright): first-run guide, sample profile, packet with notes and downloads, and the hosted sign-up, sign-in and account deletion. Skipped until `requirements-dev.txt` and Chromium are installed (issue #159). The sign-out button no longer spans the page, and a skipped job no longer shows an empty letter box.
+- A first-run guide on the main page: the five steps from profile to download, a button to try it with the sample profile, and a Got it that is remembered (issue #158).
+- Always-on pieces: `GET /api/v1/ready` (200 only when the database, key and disk are fine), `backup --keep N`, a daily backup agent on the Mac, Linux systemd units for the server and a backup timer, and ops/ALWAYS_ON.md (issue #157).
+- Card payments through Stripe Checkout in test mode, off until the keys are set (live keys refused), with a signed webhook that sets the plan, records payments and renewals, returns a cancelled subscription to free, and cancels the subscription when a profile is deleted. A monthly packet limit per plan sits next to the daily one (issue #156, part of #2).
+- Accounts for hosted use, off unless `JOBBOT_ACCOUNTS=1`: sign-up and sign-in with an email and password, a session cookie, one profile per account, every profile-scoped route limited to its owner, a sign-in screen, and account deletion that removes everything (issues #154, #155). Self-hosted use is unchanged.
+- The packet page shows the notes (keyword coverage, gaps and checks) in a fold-out box, with a Notes .md download (issue #145).
 - A guard that keeps personal files and details off GitHub: `tools/privacy_check.py` with pre-commit and pre-push hooks (`git config core.hooksPath .githooks`), a CI check (inside the test suite), a wider `.gitignore`, and `docs/KEEP_PRIVATE.md`. Private terms are read from `~/.jobbot3000/private/terms.txt`, which never enters the repository. The Pi review unit is now a template, and the deployment-specific registration script was removed.
 - A complete README, a step-by-step guide (`docs/GUIDE.md`), notes on every folder, module, route and setting (`docs/PROJECT_NOTES.md`), and an architecture page that matches what was built.
 - Several job decisions on the phone, one profile question at a time, and a list of saved packets for one profile.

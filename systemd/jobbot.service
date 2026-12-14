@@ -1,0 +1,23 @@
+# Jobbot3000 server on a Linux host, restarted on failure (issue 157).
+# Template: replace <user> and <repo> (the repository path), then
+#   sudo cp systemd/jobbot.service /etc/systemd/system/ && sudo systemctl enable --now jobbot
+# Settings and secrets go in /etc/jobbot3000/jobbot.env (mode 600), never in this file.
+[Unit]
+Description=Jobbot3000 server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=<user>
+WorkingDirectory=<repo>/engine
+EnvironmentFile=/etc/jobbot3000/jobbot.env
+ExecStart=<repo>/engine/.venv/bin/python -m jobbot serve
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

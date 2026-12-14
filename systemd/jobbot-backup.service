@@ -1,0 +1,11 @@
+# One Jobbot3000 backup, run daily by jobbot-backup.timer. Keeps the newest 14; the key is left out.
+# Template: replace <user> and <repo>, and make /var/backups/jobbot3000 owned by <user> (mode 700).
+[Unit]
+Description=Jobbot3000 backup
+
+[Service]
+Type=oneshot
+User=<user>
+WorkingDirectory=<repo>/engine
+EnvironmentFile=/etc/jobbot3000/jobbot.env
+ExecStart=<repo>/engine/.venv/bin/python -m jobbot backup --to /var/backups/jobbot3000 --keep 14

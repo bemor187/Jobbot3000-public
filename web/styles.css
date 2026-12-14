@@ -208,3 +208,58 @@ nav button { flex: 1; margin: 0; border-radius: 0.7rem; }
 #all-fields { margin: 0.75rem 0; }
 
 #all-fields summary { cursor: pointer; color: var(--green); }
+
+.notes {
+  margin: 0.75rem 0;
+}
+
+.notes summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.guide {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--green);
+  background: var(--card);
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+}
+
+.guide ol { padding-left: 1.25rem; }
+
+#account-bar button {
+  width: auto;
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.site-footer {
+  width: min(40rem, calc(100% - 1.5rem));
+  margin: 2rem auto 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.site-footer a, .legal-page a { color: var(--green); }
+
+.legal-page .paper { white-space: pre-wrap; }
+
+/* Launch offer on the Plan screen: meant to be hard to miss. */
+.tiers button .sale-badge {
+  display: inline-block;
+  margin: 0.35rem 0 0.2rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 0.35rem;
+  background: #c0262d;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.tiers button .price-line { color: var(--ink); font-size: 1rem; }
+.tiers button .price-line .was { color: var(--muted); font-weight: 400; }
+.tiers button .price-line .now { color: #c0262d; font-size: 1.2rem; font-weight: 800; }
+.tiers button .offer-line { color: var(--ink); font-weight: 600; font-size: 0.82rem; }

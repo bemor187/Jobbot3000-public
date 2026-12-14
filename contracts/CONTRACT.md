@@ -93,6 +93,7 @@ Other routes the UI uses:
 | GET | `/api/v1/billing/{profile_id}/{period}` | Refund evaluation for `YYYY-MM`. `status` is `due`, `not_due`, `issued`, or `not_premium` for a profile that was not on the premium plan in that month. `premium_during_period` says whether it was, and `payments` lists payments recorded for the month (plan, amount, time, no note) |
 | POST | `/api/v1/billing/{profile_id}/{period}/mark-refund` | Operator notes that the refund was sent. 409 for a month that has not started, a profile not on the premium plan, or a month that is not due |
 | GET | `/api/v1/operator/queue` | Operator. Every `package_ready` row across profiles, oldest first, plus this month's `capacity`, `used`, and `applied_this_period`. No packet text |
+| GET | `/api/v1/ready` | 200 `{ "ready": true, "checks" }` when the database writes and reads back, the key decrypts and the disk has room; 503 otherwise. The model is reported, not required |
 | GET | `/api/v1/plans` | Each tier's monthly price in US dollars, packets a day, and whether the refund guarantee applies |
 | GET | `/api/v1/usage/{profile_id}` | Packets and model-worded answers used today |
 | GET | `/api/v1/operator/refunds/{period}` | Operator. Refund evaluation for every profile that was `premium` in `YYYY-MM`, rows with `status: due` first, each with `paid`. Same rule as the per-profile route |
@@ -101,6 +102,13 @@ Other routes the UI uses:
 | DELETE | `/api/v1/operator/jobs/{id}` | Operator. Remove a loaded posting |
 | GET | `/api/v1/operator/matches?limit=5` | Operator. For each `premium` profile, the best loaded postings by match score (1 to 20, default 5), leaving out skipped ones and ones already queued for it. Empty when premium capacity is full. Records no matches, so it does not change the refund check |
 | POST | `/api/v1/operator/payments` | Operator. Note a payment taken outside the app. Body `{ "profile_id", "period", "plan", "amount", "note"? }`, `plan` is `self_serve` or `premium`, `amount` in US dollars. Changes no tier and moves no money |
+| POST | `/api/v1/checkout` | Body `{ "profile_id", "plan" }`, plan `self_serve` or `premium`. Returns `{ "url" }` of a Stripe Checkout page (test mode). 503 when payments are not set up. Changes no tier |
+| POST | `/api/v1/stripe/webhook` | Stripe only. Signed with `JOBBOT_STRIPE_WEBHOOK_SECRET`; 400 on a bad or stale signature. Paid checkout sets the tier and records the payment, renewals record a payment, a cancelled subscription returns the profile to free. Each event is handled once |
+| POST | `/api/v1/account/signup` | Only with `JOBBOT_ACCOUNTS=1` (else 404). Body `{ "email", "password" }`. Sets the session cookie. 422 on a bad email, a short password or a taken email |
+| POST | `/api/v1/account/signin` | Same body. 401 with one message for any wrong email or password; 429 after `JOBBOT_MAX_SIGNIN_FAILURES_PER_DAY` failures from one address |
+| POST | `/api/v1/account/signout` | Ends the session |
+| GET | `/api/v1/account` | `{ "email", "profile_id" }` for the signed-in account; 401 when signed out |
+| DELETE | `/api/v1/account` | Body `{ "password" }`. Deletes the account, its sessions and its profile with everything under it |
 | GET | `/api/v1/operator/payments/{profile_id}` | Operator. Every payment recorded for the profile, with notes |
 
 ## Documents

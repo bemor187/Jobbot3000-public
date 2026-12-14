@@ -100,6 +100,20 @@ def backup(to_dir: Path, include_key: bool = False) -> tuple[Path, list[str]]:
     return folder, lines
 
 
+def prune(to_dir: Path, keep: int) -> list[Path]:
+    """Remove all but the newest `keep` backup folders under to_dir. Only folders this tool made."""
+    if keep < 1:
+        raise BackupError("--keep must be 1 or more.")
+    folders = sorted(
+        (item for item in Path(to_dir).glob("jobbot-backup-*") if item.is_dir() and (item / MANIFEST).is_file()),
+        key=lambda item: item.name,
+    )
+    removed = folders[:-keep]
+    for folder in removed:
+        shutil.rmtree(folder)
+    return removed
+
+
 def _current_key(folder: Path) -> bytes | None:
     env = os.environ.get("JOBBOT_DATA_KEY")
     if env:

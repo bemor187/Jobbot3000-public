@@ -1,0 +1,11 @@
+# Daily Jobbot3000 backup at 03:15, caught up after downtime.
+#   sudo cp systemd/jobbot-backup.* /etc/systemd/system/ && sudo systemctl enable --now jobbot-backup.timer
+[Unit]
+Description=Daily Jobbot3000 backup
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

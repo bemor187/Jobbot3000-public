@@ -4,6 +4,9 @@ const state = {
   packet: null,
   step: 0,
   applicationId: "",
+  hosted: false,
+  payments: false,
+  signedOut: false,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -25,6 +28,7 @@ async function api(path, options = {}) {
 }
 
 function show(panel) {
+  if (state.signedOut) return;
   for (const name of ["setup", "jobs", "packet", "plan"]) {
     $(name).classList.toggle("hidden", name !== panel);
   }
@@ -410,6 +414,20 @@ const PAID_PLAN_REFUSED =
 
 async function setTier(tier) {
   $("tier-status").textContent = "";
+  if (state.payments && tier !== "free" && tier !== state.tier) {
+    // Card payment through Stripe. The plan changes when Stripe confirms the payment.
+    try {
+      const result = await api("/api/v1/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profile_id: state.profileId, plan: tier }),
+      });
+      window.location.href = result.url;
+    } catch (error) {
+      $("tier-status").textContent = error.message;
+    }
+    return;
+  }
   try {
     const result = await api(`/api/v1/profiles/${state.profileId}/tier`, {
       method: "PATCH",
@@ -466,6 +484,11 @@ function renderPacket(packet) {
   boldThen($("packet-meta"), decision.status || "", ` · score ${decision.score} · ${source}`);
   $("resume-view").textContent = (packet.documents && packet.documents.resume_markdown) || "No resume. The job was skipped.";
   $("letter-view").textContent = (packet.documents && packet.documents.cover_letter_markdown) || "";
+  $("letter-view").classList.toggle("hidden", !$("letter-view").textContent.trim());
+  const notes = (packet.documents && packet.documents.notes_markdown) || "";
+  $("notes-view").textContent = notes;
+  $("notes-box").classList.toggle("hidden", !notes.trim());
+  $("download-notes").disabled = !notes.trim();
   boldThen($("decision"), decision.status || "", ` · ${decision.reason || ""}`);
   show("packet");
 }
@@ -487,7 +510,7 @@ async function refreshPlan() {
   }
   const usage = await api(`/api/v1/usage/${state.profileId}`);
   const answers = usage.model_answers || { used: 0, limit: usage.limit };
-  $("usage").textContent = `${usage.tier}: ${usage.used} of ${usage.limit} packets used today. ${usage.remaining} left. ${answers.used} of ${answers.limit} model-worded answers used.`;
+  $("usage").textContent = `${usage.tier}: ${usage.used} of ${usage.limit} packets used today. ${usage.remaining} left${usage.month ? `, ${usage.month.used} of ${usage.month.limit} this month` : ""}. ${answers.used} of ${answers.limit} model-worded answers used.`;
   const rows = await api(`/api/v1/applications?profile_id=${state.profileId}`);
   const list = $("queue-list");
   list.innerHTML = "";
@@ -523,23 +546,149 @@ function priceText(plan) {
   return Number(plan.monthly_price_usd) > 0 ? "$" + plan.monthly_price_usd + " a month" : "Free";
 }
 
+function part(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.textContent = text;
+  return element;
+}
+
+// A paid plan with the launch offer: a 50% OFF badge, the full price crossed out beside the
+// sale price, and how long the sale price lasts. Without an offer, just the monthly price.
+function renderPrice(label, plan) {
+  const offer = plan.launch_offer;
+  label.textContent = "";
+  if (!offer || !(Number(plan.monthly_price_usd) > 0)) {
+    label.textContent = priceText(plan);
+    return;
+  }
+  const line = part("span", "price-line", "");
+  line.append(part("s", "was", "$" + plan.monthly_price_usd), " ", part("strong", "now", "$" + offer.intro_monthly_price_usd), " a month");
+  label.append(
+    part("span", "sale-badge", `${offer.percent_off}% OFF`),
+    line,
+    part("span", "offer-line", `First ${offer.months} months, then $${plan.monthly_price_usd} a month`),
+  );
+}
+
 async function showPrices() {
   const result = await api("/api/v1/plans");
   for (const plan of result.plans) {
     const label = document.querySelector('[data-price="' + plan.tier + '"]');
-    if (label) label.textContent = priceText(plan);
+    if (label) renderPrice(label, plan);
   }
 }
 
+// Hosted servers (JOBBOT_ACCOUNTS=1) need a signed-in account. The account decides the profile,
+// so the access code is not used there.
+async function startAccount() {
+  state.hosted = true;
+  document.body.classList.add("hosted");
+  document.querySelector(".eyebrow").textContent = "Your account";
+  $("have-code").classList.add("hidden");
+  $("delete-account").classList.remove("hidden");
+  try {
+    const account = await api("/api/v1/account");
+    state.profileId = account.profile_id || "";
+    if (state.profileId) localStorage.setItem("jobbot.profileId", state.profileId);
+    else localStorage.removeItem("jobbot.profileId");
+    $("account-email").textContent = account.email;
+    $("account-bar").classList.remove("hidden");
+    return true;
+  } catch {
+    localStorage.removeItem("jobbot.profileId");
+    state.profileId = "";
+    for (const name of ["setup", "jobs", "packet", "plan"]) $(name).classList.add("hidden");
+    document.querySelector("nav").classList.add("hidden");
+    $("signin").classList.remove("hidden");
+    state.signedOut = true;
+    return false;
+  }
+}
+
+async function accountRequest(path) {
+  $("signin-status").textContent = "";
+  try {
+    await api(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: $("signin-email").value, password: $("signin-password").value }),
+    });
+    window.location.reload();
+  } catch (error) {
+    $("signin-status").textContent = error.message;
+  }
+}
+
+$("signin-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  accountRequest("/api/v1/account/signin");
+});
+
+$("signup-button").addEventListener("click", () => {
+  if (!$("signin-form").reportValidity()) return;
+  accountRequest("/api/v1/account/signup");
+});
+
+$("signout").addEventListener("click", async () => {
+  await api("/api/v1/account/signout", { method: "POST" });
+  localStorage.removeItem("jobbot.profileId");
+  window.location.reload();
+});
+
+$("delete-account").addEventListener("click", async () => {
+  const password = window.prompt("This deletes your account, profile, packets and applications for good. Enter your password to confirm.");
+  if (!password) return;
+  try {
+    await api("/api/v1/account", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    });
+    localStorage.removeItem("jobbot.profileId");
+    window.location.reload();
+  } catch (error) {
+    $("account-status").textContent = error.message;
+  }
+});
+
+// First-run guide (issue 158). Shown until dismissed or a profile exists.
+function showWelcome() {
+  const seen = localStorage.getItem("jobbot.welcomeDone") === "1";
+  $("welcome").classList.toggle("hidden", seen || Boolean(state.profileId));
+}
+
+function dismissWelcome() {
+  localStorage.setItem("jobbot.welcomeDone", "1");
+  $("welcome").classList.add("hidden");
+}
+
+$("welcome-dismiss").addEventListener("click", dismissWelcome);
+$("welcome-sample").addEventListener("click", () => {
+  dismissWelcome();
+  $("use-sample").click();
+});
+
 async function boot() {
   showPrices().catch(() => {});
+  let health = null;
   try {
-    const health = await api("/api/v1/health");
+    health = await api("/api/v1/health");
     $("health").textContent = health.ollama
       ? "The local model is up. Packets still have to pass the fact check."
       : "The local model is not running. Packets use the verified template.";
   } catch (error) {
     $("health").textContent = error.message;
+  }
+  if (health && health.accounts && !(await startAccount())) return;
+  state.payments = Boolean(health && health.payments);
+  const checkout = new URLSearchParams(window.location.search).get("checkout");
+  if (checkout) {
+    history.replaceState(null, "", window.location.pathname);
+    $("health").textContent =
+      checkout === "success"
+        ? "Payment received. Your plan changes as soon as Stripe confirms it, usually within a minute."
+        : "Checkout was cancelled. Nothing was charged.";
   }
   state.sampleJobs = await api("/api/v1/sample-jobs");
   renderDecisions(state.sampleJobs.map((job) => ({ job, decision: null })));
@@ -558,6 +707,7 @@ async function boot() {
       state.profileId = "";
     }
   }
+  showWelcome();
 }
 
 document.querySelectorAll("nav button").forEach((button) => {
@@ -699,6 +849,10 @@ $("download-resume").addEventListener("click", () => {
 });
 $("download-letter").addEventListener("click", () => {
   if (state.packet) download("cover_letter.md", state.packet.documents.cover_letter_markdown || "");
+});
+
+$("download-notes").addEventListener("click", () => {
+  if (state.packet) download("notes.md", state.packet.documents.notes_markdown || "");
 });
 $("download-pdf").addEventListener("click", () => {
   if (state.packet && state.packet.id) {

@@ -80,6 +80,13 @@ NUMBER_SETTINGS = {
     "JOBBOT_MODEL_TIMEOUT_SECONDS": 1,
     "JOBBOT_PORT": 1,
     "JOBBOT_MAX_NEW_PROFILES_PER_DAY": 1,
+    "JOBBOT_SESSION_DAYS": 1,
+    "JOBBOT_MONTHLY_FREE": 0,
+    "JOBBOT_MONTHLY_SELF_SERVE": 0,
+    "JOBBOT_MONTHLY_PREMIUM": 0,
+    "JOBBOT_LAUNCH_DISCOUNT_PERCENT": 0,
+    "JOBBOT_LAUNCH_MONTHS": 1,
+    "JOBBOT_MAX_SIGNIN_FAILURES_PER_DAY": 1,
 }
 
 
@@ -269,6 +276,9 @@ def _cmd_backup(args: argparse.Namespace) -> int:
 
     try:
         _, lines = backup.backup(Path(args.to), include_key=args.include_key)
+        if args.keep:
+            removed = backup.prune(Path(args.to), args.keep)
+            lines.append(f"Kept the newest {args.keep} backups; removed {len(removed)} older.")
     except backup.BackupError as exc:
         print(f"Backup failed: {exc}")
         return 1
@@ -321,6 +331,7 @@ def main(argv: list[str] | None = None) -> int:
     saved = sub.add_parser("backup", help="copy the database and outbox into a dated folder")
     saved.add_argument("--to", required=True, help="folder to hold the dated backup folders")
     saved.add_argument("--include-key", action="store_true", help="also copy data/.key (store that backup safely)")
+    saved.add_argument("--keep", type=int, default=None, help="then remove all but the newest N backup folders")
     saved.set_defaults(func=_cmd_backup)
     restored = sub.add_parser("restore", help="restore one backup folder into an empty data folder")
     restored.add_argument("--from", dest="source", required=True, help="one jobbot-backup-... folder")

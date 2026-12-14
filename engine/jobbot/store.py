@@ -99,6 +99,31 @@ CREATE TABLE IF NOT EXISTS signups (
   count INTEGER NOT NULL,
   PRIMARY KEY (client_hash, day)
 );
+CREATE TABLE IF NOT EXISTS accounts (
+  id TEXT PRIMARY KEY,
+  email_hash TEXT NOT NULL UNIQUE,
+  email_cipher BLOB NOT NULL,
+  password_hash TEXT NOT NULL,
+  profile_id TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  account_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS stripe_events (
+  id TEXT PRIMARY KEY,
+  received_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS stripe_subscriptions (
+  subscription_id TEXT PRIMARY KEY,
+  profile_id TEXT NOT NULL,
+  plan TEXT NOT NULL,
+  status TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS refunds (
   profile_id TEXT NOT NULL,
   period TEXT NOT NULL,
@@ -298,7 +323,7 @@ def delete_profile(profile_id: str) -> bool:
             )
         ]
         _remove_outbox_files(paths)
-        for table in ("documents", "matches", "applications", "usage", "ask_usage", "tier_history", "payments"):
+        for table in ("documents", "matches", "applications", "usage", "ask_usage", "tier_history", "payments", "stripe_subscriptions"):
             connection.execute(f"DELETE FROM {table} WHERE profile_id = ?", (profile_id,))
         connection.execute("DELETE FROM refunds WHERE profile_id = ?", (profile_id,))
         connection.execute("DELETE FROM profiles WHERE id = ?", (profile_id,))
@@ -629,6 +654,36 @@ def get_usage(profile_id: str, day: str) -> int:
             (profile_id, day),
         ).fetchone()
     return int(row["count"]) if row else 0
+
+
+def ready_check() -> str:
+    """Open the database, write and read back inside a rolled-back transaction, and decrypt with the key."""
+    blob = _dump({"ready": True})
+    if _load(blob) != {"ready": True}:
+        return "failed: key"
+    connection = sqlite3.connect(data_dir() / "jobbot.sqlite")
+    try:
+        connection.executescript(SCHEMA)
+        connection.execute("BEGIN")
+        connection.execute("INSERT INTO stripe_events (id, received_at) VALUES ('ready-check', ?)", (now_stamp(),))
+        found = connection.execute("SELECT 1 FROM stripe_events WHERE id = 'ready-check'").fetchone()
+        connection.rollback()
+        integrity = connection.execute("PRAGMA quick_check").fetchone()[0]
+    finally:
+        connection.close()
+    if not found:
+        return "failed: write"
+    return "ok" if integrity == "ok" else f"failed: {integrity}"
+
+
+def get_month_usage(profile_id: str, period: str) -> int:
+    """Packets counted in one month (YYYY-MM)."""
+    with connect() as connection:
+        row = connection.execute(
+            "SELECT COALESCE(SUM(count), 0) AS total FROM usage WHERE profile_id = ? AND day LIKE ?",
+            (profile_id, f"{period}-%"),
+        ).fetchone()
+    return int(row["total"])
 
 
 def bump_ask_usage(profile_id: str, day: str) -> int:

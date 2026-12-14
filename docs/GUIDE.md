@@ -215,6 +215,17 @@ Back up and restore:
 
 The backup leaves the key out unless you add `--include-key`. Details and a daily schedule: [ops/BACKUP.md](../ops/BACKUP.md).
 
+### Hosted use: accounts
+
+By default Jobbot3000 is self-hosted: whoever can reach the server owns every profile, and a profile id works as an access code. To serve other people, start it with `JOBBOT_ACCOUNTS=1` and a `JOBBOT_OPERATOR_TOKEN`, behind HTTPS:
+
+- People create an account with an email and a password (10 characters or more) and sign in. The session is an HttpOnly, Secure, SameSite=Lax cookie.
+- Each account has one profile. Every profile, packet, PDF, application, usage and billing route answers only for the signed-in owner (or the operator token); anything else gets 404.
+- Upload, profile creation and generation need a signed-in account.
+- The email is stored encrypted with a keyed hash for lookup; the password as salted scrypt; the session token only as a hash.
+- "Delete my account and all my data" on the Plan screen asks for the password, then removes the account, its sessions and its profile with every packet, application and record.
+- Without the operator token set, operator routes are closed in this mode.
+
 ## 12. Run it as a service on a Mac
 
 To start Jobbot3000 at login and again after a crash, once step 1 is done:
@@ -280,6 +291,18 @@ All settings are environment variables. Number settings are checked when `serve`
 | `JOBBOT_FREE_WAIT_SECONDS` | 30 | How long a free request waits for the model |
 | `JOBBOT_PREMIUM_MONTHLY_CAPACITY` | 20 | Premium packets a month |
 | `JOBBOT_MAX_NEW_PROFILES_PER_DAY` | 5 | New profiles per client address a day |
+| `JOBBOT_ACCOUNTS` | off | `1` for hosted use: sign-up, sign-in, one profile per account (see "Hosted use" in section 11) |
+| `JOBBOT_SESSION_DAYS` | 30 | How long a sign-in lasts |
+| `JOBBOT_COOKIE_SECURE` | on | Session cookie over HTTPS only; `0` only for plain-HTTP testing |
+| `JOBBOT_MAX_SIGNIN_FAILURES_PER_DAY` | 20 | Failed sign-ins per client address a day |
+| `JOBBOT_MONTHLY_FREE`, `_SELF_SERVE`, `_PREMIUM` | 20, 300, 1000 | Packets a month per plan, next to the daily limit |
+| `JOBBOT_PRICE_SELF_SERVE`, `_PREMIUM` | 9, 49 | Full monthly prices in US dollars (decision 0009) |
+| `JOBBOT_LAUNCH_DISCOUNT_PERCENT`, `JOBBOT_LAUNCH_MONTHS` | 50, 3 | Launch offer on a first subscription; `0` percent turns it off |
+| `JOBBOT_STRIPE_COUPON` | made by the app | A Stripe coupon id to use for the launch offer instead |
+| `JOBBOT_STRIPE_SECRET_KEY` | off | Stripe **test** key (`sk_test_`); live keys are refused. See ops/PAYMENTS.md |
+| `JOBBOT_STRIPE_WEBHOOK_SECRET` | off | Signing secret of the Stripe webhook endpoint |
+| `JOBBOT_STRIPE_PRICE_SELF_SERVE`, `_PREMIUM` | off | Stripe price ids of the monthly plans |
+| `JOBBOT_PUBLIC_URL` | request address | Where Stripe sends people back after checkout |
 | `JOBBOT_TRUST_PROXY` | off | Use `X-Forwarded-For` behind a reverse proxy |
 | `JOBBOT_MAX_BODY_BYTES`, `JOBBOT_MAX_DOCX_BYTES` | built in | Upload size limits |
 | `JOBBOT_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_FROM`, `_SECURITY` | off | Confirmation email; see [ops/EMAIL.md](../ops/EMAIL.md) |
@@ -297,6 +320,13 @@ JOBBOT_LIVE_OLLAMA=1 .venv/bin/python -m pytest -k live_ollama -s
 ```
 
 It drafts a packet with the real model, prints any honesty violations, checks that a planted invented employer is caught, and checks that a failing draft falls back to the template.
+
+The browser click-through test (`tests/test_browser.py`) runs the real page in headless Chromium: the first-run guide, the sample profile, a packet with notes and downloads, and, with accounts on, sign-up, sign-out, sign-in and account deletion. It is skipped until Playwright is installed:
+
+```text
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m playwright install chromium
+```
 
 ## 16. Troubleshooting
 

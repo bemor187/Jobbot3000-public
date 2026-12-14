@@ -11,8 +11,37 @@
     <p class="eyebrow">Local only</p>
     <h1>Jobbot3000</h1>
     <p id="health" class="status">Checking this machine…</p>
+    <p id="account-bar" class="status hidden">Signed in as <strong id="account-email"></strong> <button id="signout" type="button">Sign out</button></p>
   </header>
   <main>
+    <section id="signin" class="panel hidden">
+      <h2>Sign in</h2>
+      <p>Your profile and packets are kept encrypted and only your account can open them.</p>
+      <form id="signin-form">
+        <label>Email <input id="signin-email" type="email" autocomplete="email" required maxlength="254"></label>
+        <label>Password <input id="signin-password" type="password" autocomplete="current-password" required minlength="10" maxlength="200"></label>
+        <div class="row">
+          <button id="signin-button" type="submit" class="primary">Sign in</button>
+          <button id="signup-button" type="button">Create an account</button>
+        </div>
+      </form>
+      <p id="signin-status" class="status" role="status"></p>
+    </section>
+    <section id="welcome" class="panel guide hidden" aria-labelledby="welcome-title">
+      <h2 id="welcome-title">Start here</h2>
+      <p>Jobbot3000 writes a resume and cover letter for one job at a time, using only what is true in your profile.</p>
+      <ol>
+        <li><strong>Profile.</strong> Upload your resume or answer a few questions. You confirm every line before it is saved.</li>
+        <li><strong>Job.</strong> Paste a job posting, or try one of the samples.</li>
+        <li><strong>Packet.</strong> Write the packet. A fact check refuses anything not in your profile.</li>
+        <li><strong>Notes.</strong> Open the notes to see which of the job's keywords your resume covers and what is missing.</li>
+        <li><strong>Download.</strong> Take the resume and letter as Markdown or PDF and apply yourself.</li>
+      </ol>
+      <div class="row">
+        <button id="welcome-sample" type="button" class="primary">Try it with the sample profile</button>
+        <button id="welcome-dismiss" type="button">Got it</button>
+      </div>
+    </section>
     <section id="setup" class="panel">
       <h2>Profile</h2>
       <p>Upload a resume or start from the sample. You confirm every line before it is stored.</p>
@@ -91,7 +120,12 @@
         <button id="download-resume" type="button">Resume .md</button>
         <button id="download-letter" type="button">Letter .md</button>
         <button id="download-pdf" type="button">Resume PDF</button>
+        <button id="download-notes" type="button">Notes .md</button>
       </div>
+      <details id="notes-box" class="notes hidden">
+        <summary>Notes: keyword coverage, gaps and checks</summary>
+        <article id="notes-view" class="paper"></article>
+      </details>
       <article id="resume-view" class="paper"></article>
       <article id="letter-view" class="paper"></article>
       <h3>Saved packets</h3>
@@ -102,8 +136,8 @@
       <h2>Plan</h2>
       <div class="tiers">
         <button type="button" data-tier="free">Free / slow<span>3 packets a day</span><span class="price" data-price="free">Free</span></button>
-        <button type="button" data-tier="self_serve">You apply<span>We supply the packet</span><span class="price" data-price="self_serve">$2 a month</span></button>
-        <button type="button" data-tier="premium">We apply<span>A person submits</span><span class="price" data-price="premium">$4 a month</span></button>
+        <button type="button" data-tier="self_serve">You apply<span>We supply the packet</span><span class="price" data-price="self_serve"><span class="sale-badge">50% OFF</span><span class="price-line"><s class="was">$9</s> <strong class="now">$4.50</strong> a month</span><span class="offer-line">First 3 months, then $9 a month</span></span></button>
+        <button type="button" data-tier="premium">We apply<span>A person submits</span><span class="price" data-price="premium"><span class="sale-badge">50% OFF</span><span class="price-line"><s class="was">$49</s> <strong class="now">$24.50</strong> a month</span><span class="offer-line">First 3 months, then $49 a month</span></span></button>
       </div>
       <p id="tier-status" class="status"></p>
       <p class="guarantee">If no jobs are found and no applications are submitted in a billing period, that month is refunded in full.</p>
@@ -117,8 +151,13 @@
       <label>Confirmation you saw <input id="confirm-note" maxlength="1000" placeholder="Thank-you page, confirmation number"></label>
       <button id="export-profile" type="button">Download my data</button>
       <button id="delete-profile" type="button" class="danger">Delete this profile</button>
+      <button id="delete-account" type="button" class="danger hosted-only hidden">Delete my account and all my data</button>
+      <p id="account-status" class="status" role="status"></p>
     </section>
   </main>
+  <footer class="site-footer">
+    <a href="/legal.html?doc=terms">Terms (draft)</a> · <a href="/legal.html?doc=privacy">Privacy (draft)</a>
+  </footer>
   <nav>
     <button type="button" data-panel="setup">Setup</button>
     <button type="button" data-panel="jobs">Job</button>

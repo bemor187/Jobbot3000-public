@@ -61,7 +61,7 @@ Measured on the M3 with LM Studio and llama-3.1-8b-instruct (2026-12-14). A draf
 ## Milestone 8: Launch Readiness (Joint)
 - [x] Data deletion flow
 - [x] Basic privacy policy and terms (drafts in docs/, not a legal review)
-- [x] Pricing set: self-serve $2 and premium $4 a month (owner, 2026-12-13). Premium capacity stays at the default of 20 packets a month.
+- [x] Pricing set: self-serve $9 and premium $49 a month, with 50% off each subscriber's first 3 months (owner, 2026-12-14; was $2 and $4 on 2026-12-13). Premium capacity stays at the default of 20 packets a month.
 - [ ] First real users (even if manual onboarding)
 
 ## Non-Technical Ongoing

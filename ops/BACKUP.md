@@ -36,7 +36,7 @@ macOS or Linux, with `crontab -e` (03:15 every day):
 
 Windows: in Task Scheduler, make a daily task that runs `.venv\Scripts\python.exe -m jobbot backup --to D:\jobbot-backups` with `engine` as the start folder.
 
-Old backup folders are not removed automatically. Delete old ones by hand when the disk fills.
+Add `--keep 14` to keep only the newest 14 backup folders. The Mac service installer and the Linux timer in `systemd/` do this daily; see [ALWAYS_ON.md](ALWAYS_ON.md).
 
 ## Restore
 

@@ -12,7 +12,6 @@ here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 label=com.jobbot3000.serve
 agents="$HOME/Library/LaunchAgents"
-target="$agents/$label.plist"
 
 case "$repo$HOME" in
   *"|"*|*"&"*)
@@ -34,11 +33,15 @@ if [ ! -f "$HOME/.jobbot3000/jobbot.env" ]; then
   echo "Wrote $HOME/.jobbot3000/jobbot.env from the example. Edit it, then run this script again to reload."
 fi
 
-sed -e "s|__REPO__|$repo|g" -e "s|__HOME__|$HOME|g" "$here/$label.plist" > "$target"
-plutil -lint "$target" >/dev/null
-
 domain="gui/$(id -u)"
-launchctl bootout "$domain/$label" 2>/dev/null || true
-launchctl bootstrap "$domain" "$target"
-echo "Loaded $label. Logs: $HOME/Library/Logs/jobbot3000/serve.log"
+# The server (kept alive) and the daily backup (03:15, newest 14 kept).
+for name in "$label" com.jobbot3000.backup; do
+  plist="$agents/$name.plist"
+  sed -e "s|__REPO__|$repo|g" -e "s|__HOME__|$HOME|g" "$here/$name.plist" > "$plist"
+  plutil -lint "$plist" >/dev/null
+  launchctl bootout "$domain/$name" 2>/dev/null || true
+  launchctl bootstrap "$domain" "$plist"
+done
+echo "Loaded $label and com.jobbot3000.backup. Logs: $HOME/Library/Logs/jobbot3000/"
 echo "Check it with: launchctl print $domain/$label | grep state"
+echo "Ready check: curl -s http://127.0.0.1:\${JOBBOT_PORT:-8765}/api/v1/ready"
