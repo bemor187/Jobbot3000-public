@@ -31,3 +31,17 @@ def test_footer_links_both_drafts():
     page = (WEB / "index.html").read_text(encoding="utf-8")
     assert 'href="/legal.html?doc=terms"' in page and 'href="/legal.html?doc=privacy"' in page
     assert "textContent = text" in (WEB / "legal.js").read_text(encoding="utf-8")
+
+
+def test_templates_carry_the_compliance_fixes():
+    terms = (ROOT / "docs" / "legal" / "TERMS_DRAFT.md").read_text(encoding="utf-8")
+    privacy = (ROOT / "docs" / "legal" / "PRIVACY_POLICY_DRAFT.md").read_text(encoding="utf-8")
+    for text in (terms, privacy):
+        assert "United States" in text and "18 or older" in text
+        assert "16/18" not in text
+        assert "never sold" in text
+    assert "cancel online at any time" in terms and "Manage or cancel plan" in terms
+    assert "We do not sign in to job boards" not in terms
+    assert "signs in to employer sites by hand" in terms
+    assert "Lawyer review needed before \"We apply\" opens" in terms
+    assert "State of Florida" in terms and "[Lawyer: confirm governing law" in terms

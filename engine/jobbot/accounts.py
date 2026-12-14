@@ -86,17 +86,37 @@ def _check_new_password(password: str) -> None:
         raise AccountError(f"Use a password of at most {MAX_PASSWORD} characters.")
 
 
-def create(email: str, password: str) -> dict:
+def create(email: str, password: str, agreed: bool = False, adult: bool = False) -> dict:
+    """A new account. The person must confirm they are 18 or older and agree to the current terms and
+    privacy policy; the time and both document versions are stored with the account (issue 171)."""
+    from jobbot import legal
+
     email = normal_email(email)
     _check_new_password(password)
+    if not (agreed and adult):
+        raise AccountError(f"Confirm you are {legal.MIN_AGE} or older and agree to the Terms and Privacy Policy.")
     account_id = uuid.uuid4().hex
     with store.connect() as connection:
         taken = connection.execute("SELECT 1 FROM accounts WHERE email_hash = ?", (_email_hash(email),)).fetchone()
         if taken:
             raise AccountError("That email already has an account. Sign in instead.")
+        stamp = store.now_stamp()
         connection.execute(
-            "INSERT INTO accounts (id, email_hash, email_cipher, password_hash, profile_id, created_at) VALUES (?, ?, ?, ?, NULL, ?)",
-            (account_id, _email_hash(email), store._dump({"email": email}), hash_password(password), store.now_stamp()),
+            """
+            INSERT INTO accounts (id, email_hash, email_cipher, password_hash, profile_id, created_at,
+                                  agreed_at, terms_version, privacy_version, adult_confirmed)
+            VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, 1)
+            """,
+            (
+                account_id,
+                _email_hash(email),
+                store._dump({"email": email}),
+                hash_password(password),
+                stamp,
+                stamp,
+                legal.version("terms"),
+                legal.version("privacy"),
+            ),
         )
     return get(account_id)
 
@@ -129,6 +149,9 @@ def get(account_id: str) -> dict | None:
         "email": store._load(row["email_cipher"])["email"],
         "profile_id": row["profile_id"],
         "created_at": row["created_at"],
+        "agreed_at": row["agreed_at"],
+        "terms_version": row["terms_version"],
+        "privacy_version": row["privacy_version"],
     }
 
 

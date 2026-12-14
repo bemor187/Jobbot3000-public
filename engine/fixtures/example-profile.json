@@ -18,6 +18,7 @@
     "alt": "Senior technical engineer and game developer with work across Unreal Engine consulting, CNC fabrication, and field operations."
   },
   "work_authorization": {
+    "share_sensitive": false,
     "us_citizen": true,
     "authorized_to_work_us": true,
     "sponsorship_needed": false,
@@ -30,7 +31,6 @@
     "background_check_authorized": true,
     "clearance": "none",
     "eeo": "decline",
-    "sms_consent": false,
     "recruiter_contact": "email"
   },
   "compensation": {

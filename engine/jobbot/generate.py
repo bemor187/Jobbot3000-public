@@ -222,11 +222,29 @@ def _strengths(profile: dict, job_tokens: set[str]) -> str:
     return ", ".join(unique[:3]) or "verified experience"
 
 
+# Citizenship, work authorization, veteran status and EEO answers are sensitive (issue 172).
+SENSITIVE_ANSWER = re.compile(r"eeo|veteran|sponsor|citizen|authori[sz]|race|ethnic|gender|disab", re.IGNORECASE)
+
+
+def shares_sensitive(profile: dict) -> bool:
+    """True only when the person ticked the optional consent to use their sensitive answers."""
+    return (profile.get("work_authorization") or {}).get("share_sensitive") is True
+
+
+def _work_auth(profile: dict) -> dict:
+    """Work-authorization answers, with the sensitive ones hidden unless the person agreed to share them."""
+    auth = dict(profile.get("work_authorization") or {})
+    if not shares_sensitive(profile):
+        for key in ("us_citizen", "authorized_to_work_us", "sponsorship_needed", "veteran", "eeo"):
+            auth.pop(key, None)
+    return auth
+
+
 def render_resume(profile: dict, job: dict) -> str:
     identity = profile.get("identity") or {}
     job_tokens = set(content_tokens(f"{job.get('title') or ''} {job.get('description') or ''}"))
     contact, link = _contact(profile)
-    auth = profile.get("work_authorization") or {}
+    auth = _work_auth(profile)
     qualifiers = []
     if auth.get("us_citizen"):
         qualifiers.append("US citizen")
@@ -323,7 +341,7 @@ def render_letter(profile: dict, job: dict) -> str:
     identity = profile.get("identity") or {}
     name = identity.get("full_name") or "Candidate"
     contact, link = _contact(profile)
-    auth = profile.get("work_authorization") or {}
+    auth = _work_auth(profile)
     location = profile.get("location") or {}
     city = (identity.get("address") or {}).get("city") or location.get("home_city") or ""
     region = (identity.get("address") or {}).get("region") or location.get("home_region") or ""
@@ -379,7 +397,15 @@ def render_letter(profile: dict, job: dict) -> str:
 
 def render_notes(profile: dict, job: dict, decision: dict, keyword_map: list[dict], gap: str) -> str:
     answers = profile.get("form_answers") or {}
+    held_back = []
+    if not shares_sensitive(profile):
+        held_back = [key for key in answers if SENSITIVE_ANSWER.search(key)]
+        answers = {key: value for key, value in answers.items() if key not in held_back}
     answer_lines = [f"- {key}: {value}" for key, value in answers.items()]
+    if held_back:
+        answer_lines.append(
+            "- Citizenship, work-authorization, veteran and EEO answers are left out because you have not chosen to share them."
+        )
     gaps = [
         f"- Do not treat this posting line as experience: {item['requirement']}"
         for item in keyword_map

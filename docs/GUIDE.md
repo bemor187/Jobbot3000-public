@@ -108,7 +108,7 @@ The **Setup** tab has three ways in.
 1. Each job found in the file is listed. Tick the ones that are right and fix anything that is wrong. Only ticked jobs are saved. Leave a date empty if you aren't sure of it.
 2. Answer the short questions: name, city, yearly pay floor, latest employer and title, what you did there (one fact per line), and skills and programs.
 3. Check **Confirmed lines**. Delete anything you don't want claimed. These lines are the only facts the model may use.
-4. Press **Save on this machine**.
+4. Press **Save on this machine** (**Save to my account** on a hosted server).
 
 **Answer the questions without a file.** Skip the upload and answer the same questions.
 
@@ -219,7 +219,7 @@ The backup leaves the key out unless you add `--include-key`. Details and a dail
 
 By default Jobbot3000 is self-hosted: whoever can reach the server owns every profile, and a profile id works as an access code. To serve other people, start it with `JOBBOT_ACCOUNTS=1` and a `JOBBOT_OPERATOR_TOKEN`, behind HTTPS:
 
-- People create an account with an email and a password (10 characters or more) and sign in. The session is an HttpOnly, Secure, SameSite=Lax cookie.
+- People create an account with an email and a password (10 characters or more), ticking one box to confirm they are 18 or older and agree to the Terms and Privacy Policy, and sign in. The account stores when it agreed and the version of each document. The session is an HttpOnly, Secure, SameSite=Lax cookie.
 - Each account has one profile. Every profile, packet, PDF, application, usage and billing route answers only for the signed-in owner (or the operator token); anything else gets 404.
 - Upload, profile creation and generation need a signed-in account.
 - The email is stored encrypted with a keyed hash for lookup; the password as salted scrypt; the session token only as a hash.
@@ -299,6 +299,7 @@ All settings are environment variables. Number settings are checked when `serve`
 | `JOBBOT_PRICE_SELF_SERVE`, `_PREMIUM` | 9, 49 | Full monthly prices in US dollars (decision 0009) |
 | `JOBBOT_LAUNCH_DISCOUNT_PERCENT`, `JOBBOT_LAUNCH_MONTHS` | 50, 3 | Launch offer on a first subscription; `0` percent turns it off |
 | `JOBBOT_STRIPE_COUPON` | made by the app | A Stripe coupon id to use for the launch offer instead |
+| `JOBBOT_WE_APPLY_OPEN` | off | `1` lets people buy the We apply plan; held until a lawyer clears it |
 | `JOBBOT_STRIPE_SECRET_KEY` | off | Stripe **test** key (`sk_test_`); live keys are refused. See ops/PAYMENTS.md |
 | `JOBBOT_STRIPE_WEBHOOK_SECRET` | off | Signing secret of the Stripe webhook endpoint |
 | `JOBBOT_STRIPE_PRICE_SELF_SERVE`, `_PREMIUM` | off | Stripe price ids of the monthly plans |

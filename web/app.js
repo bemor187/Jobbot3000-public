@@ -11,6 +11,12 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 
+// Where data lives, said truthfully for both setups (issue 173): self-hosted it is this
+// machine; on a hosted server (JOBBOT_ACCOUNTS=1) it is the person's account on our server.
+function where() {
+  return state.hosted ? "in your account" : "on this machine";
+}
+
 async function api(path, options = {}) {
   const response = await fetch(path, options);
   const text = await response.text();
@@ -68,7 +74,7 @@ async function refreshSaved() {
   try {
     const body = await api(`/api/v1/documents?profile_id=${encodeURIComponent(state.profileId)}`);
     $("saved-status").textContent = body.documents.length
-      ? `${body.documents.length} saved on this machine.`
+      ? `${body.documents.length} saved ${where()}.`
       : "No saved packets yet.";
     for (const row of body.documents) {
       const card = document.createElement("article");
@@ -149,7 +155,7 @@ async function scoreSampleJobs() {
     $("score-status").textContent = "No sample jobs to score.";
     return;
   }
-  $("score-status").textContent = "Scoring on this machine…";
+  $("score-status").textContent = state.hosted ? "Scoring…" : "Scoring on this machine…";
   try {
     const body = await api("/api/v1/match", {
       method: "POST",
@@ -268,6 +274,9 @@ function profileFromForm(base) {
     },
   };
   profile.identity.full_name = $("full-name").value.trim() || profile.identity.full_name || "New user";
+  // Sensitive answers are used only with this optional consent (issue 172).
+  profile.work_authorization = { ...(profile.work_authorization || {}), share_sensitive: $("share-sensitive").checked };
+  delete profile.work_authorization.sms_consent;
   profile.location.home_city = $("city").value.trim();
   const floor = Number($("floor").value || 0);
   profile.compensation.salary_floor_annual = floor;
@@ -366,6 +375,7 @@ function showProfile(profile) {
   $("city").value = (profile.location && profile.location.home_city) || "";
   $("floor").value = (profile.compensation && profile.compensation.salary_floor_annual) || "";
   $("skills").value = skillText(profile);
+  $("share-sensitive").checked = Boolean(profile.work_authorization && profile.work_authorization.share_sensitive === true);
   const role = (profile.experience || [])[0];
   if (role) {
     $("employer").value = role.employer || "";
@@ -379,7 +389,7 @@ async function remember(id, tier) {
   state.tier = tier;
   localStorage.setItem("jobbot.profileId", id);
   localStorage.setItem("jobbot.tier", tier);
-  $("setup-status").textContent = "Saved on this machine. It is encrypted at rest.";
+  $("setup-status").textContent = `Saved ${where()}. It is encrypted at rest.`;
   $("ask").classList.remove("hidden");
   showAccessCode();
 }
@@ -415,17 +425,8 @@ const PAID_PLAN_REFUSED =
 async function setTier(tier) {
   $("tier-status").textContent = "";
   if (state.payments && tier !== "free" && tier !== state.tier) {
-    // Card payment through Stripe. The plan changes when Stripe confirms the payment.
-    try {
-      const result = await api("/api/v1/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profile_id: state.profileId, plan: tier }),
-      });
-      window.location.href = result.url;
-    } catch (error) {
-      $("tier-status").textContent = error.message;
-    }
+    // Card payment through Stripe: show the renewal terms first; checkout needs the box ticked.
+    showRenewal(tier);
     return;
   }
   try {
@@ -504,6 +505,7 @@ async function refreshPlan() {
   document.querySelectorAll("[data-tier]").forEach((button) => {
     button.setAttribute("aria-pressed", button.dataset.tier === state.tier ? "true" : "false");
   });
+  $("manage-plan").classList.toggle("hidden", !(state.payments && state.profileId && state.tier !== "free"));
   if (!state.profileId) {
     $("usage").textContent = "Save a profile to see the daily limit.";
     return;
@@ -571,11 +573,78 @@ function renderPrice(label, plan) {
   );
 }
 
+// The renewal disclosure shown beside Pay (issue 170). Built from /plans, so it matches the price.
+function renewalText(plan) {
+  const offer = plan.launch_offer;
+  const full = `$${plan.monthly_price_usd} a month`;
+  const start = offer
+    ? `You pay $${offer.intro_monthly_price_usd} a month for the first ${offer.months} months (${offer.percent_off}% off), then ${full}.`
+    : `You pay ${full}.`;
+  return (
+    `${start} The plan renews automatically every month and your card is charged each month until you cancel. ` +
+    "Cancel online any time with Manage or cancel plan on this screen; the plan stays active until the end of the month you paid for."
+  );
+}
+
+function showRenewal(tier) {
+  const plan = (state.plans || []).find((item) => item.tier === tier);
+  if (!plan) return;
+  state.pendingPlan = tier;
+  $("renewal-terms").textContent = renewalText(plan);
+  $("renewal-consent").checked = false;
+  $("renewal-pay").disabled = true;
+  $("renewal").classList.remove("hidden");
+}
+
+$("renewal-consent").addEventListener("change", () => {
+  $("renewal-pay").disabled = !$("renewal-consent").checked;
+});
+
+$("renewal-cancel").addEventListener("click", () => {
+  state.pendingPlan = "";
+  $("renewal").classList.add("hidden");
+});
+
+$("renewal-pay").addEventListener("click", async () => {
+  if (!$("renewal-consent").checked || !state.pendingPlan) return;
+  try {
+    const result = await api("/api/v1/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profile_id: state.profileId, plan: state.pendingPlan, consent: true }),
+    });
+    window.location.href = result.url;
+  } catch (error) {
+    $("tier-status").textContent = error.message;
+  }
+});
+
+$("manage-plan").addEventListener("click", async () => {
+  try {
+    const result = await api("/api/v1/billing-portal", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profile_id: state.profileId }),
+    });
+    window.location.href = result.url;
+  } catch (error) {
+    $("tier-status").textContent = error.message;
+  }
+});
+
 async function showPrices() {
   const result = await api("/api/v1/plans");
+  state.plans = result.plans;
   for (const plan of result.plans) {
     const label = document.querySelector('[data-price="' + plan.tier + '"]');
     if (label) renderPrice(label, plan);
+    const button = document.querySelector('[data-tier="' + plan.tier + '"]');
+    if (button && plan.available === false) {
+      // Held until a lawyer clears it (issue 177).
+      button.disabled = true;
+      button.classList.add("unavailable");
+      label.append(part("span", "soon", "Not yet available"));
+    }
   }
 }
 
@@ -585,6 +654,8 @@ async function startAccount() {
   state.hosted = true;
   document.body.classList.add("hosted");
   document.querySelector(".eyebrow").textContent = "Your account";
+  $("save-profile").textContent = "Save to my account";
+  $("jobs-blurb").textContent = "Paste one description. It is matched on our server and never sent to an outside AI company. Nothing is submitted.";
   $("have-code").classList.add("hidden");
   $("delete-account").classList.remove("hidden");
   try {
@@ -606,13 +677,13 @@ async function startAccount() {
   }
 }
 
-async function accountRequest(path) {
+async function accountRequest(path, extra = {}) {
   $("signin-status").textContent = "";
   try {
     await api(path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: $("signin-email").value, password: $("signin-password").value }),
+      body: JSON.stringify({ email: $("signin-email").value, password: $("signin-password").value, ...extra }),
     });
     window.location.reload();
   } catch (error) {
@@ -627,7 +698,13 @@ $("signin-form").addEventListener("submit", (event) => {
 
 $("signup-button").addEventListener("click", () => {
   if (!$("signin-form").reportValidity()) return;
-  accountRequest("/api/v1/account/signup");
+  if (!$("signup-agree").checked) {
+    $("signin-status").textContent = "To create an account, confirm you are 18 or older and agree to the Terms and Privacy Policy.";
+    $("signup-agree").focus();
+    return;
+  }
+  // One box covers both: age 18+ and agreement to the current terms and privacy policy (issue 171).
+  accountRequest("/api/v1/account/signup", { agree: true, adult: true });
 });
 
 $("signout").addEventListener("click", async () => {
@@ -699,7 +776,7 @@ async function boot() {
       showProfile(saved.profile);
       state.step = STEPS.length;
       showStep(false);
-      $("setup-status").textContent = "Loaded the profile stored on this machine.";
+      $("setup-status").textContent = `Loaded the profile saved ${where()}.`;
       $("ask").classList.remove("hidden");
       showAccessCode();
     } catch {

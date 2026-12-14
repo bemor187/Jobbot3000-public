@@ -171,6 +171,8 @@ def _load(blob: bytes) -> dict:
 # Columns added after v1 databases were created. CREATE TABLE IF NOT EXISTS does not add them.
 MIGRATIONS = {
     "applications": (("email_sent_at", "TEXT"), ("email_error", "TEXT")),
+    "stripe_subscriptions": (("customer_id", "TEXT"),),
+    "accounts": (("agreed_at", "TEXT"), ("terms_version", "TEXT"), ("privacy_version", "TEXT"), ("adult_confirmed", "INTEGER")),
 }
 
 

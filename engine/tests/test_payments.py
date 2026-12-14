@@ -37,6 +37,9 @@ class FakeStripe(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         form = urllib.parse.parse_qs(self.rfile.read(length).decode())
         FakeStripe.seen.append(("POST", self.path, self.headers.get("Authorization"), form))
+        if self.path == "/v1/billing_portal/sessions":
+            self._reply({"id": "bps_1", "url": "https://billing.stripe.test/p/session/bps_1"})
+            return
         if self.path == "/v1/coupons":
             FakeStripe.coupons.add(form["id"][0])
             self._reply({"id": form["id"][0]})
@@ -65,6 +68,7 @@ def stripe(monkeypatch):
     monkeypatch.delenv("JOBBOT_LAUNCH_DISCOUNT_PERCENT", raising=False)
     monkeypatch.delenv("JOBBOT_LAUNCH_MONTHS", raising=False)
     monkeypatch.delenv("JOBBOT_STRIPE_COUPON", raising=False)
+    monkeypatch.setenv("JOBBOT_WE_APPLY_OPEN", "1")  # these tests cover Stripe, not the hold (issue 177)
     server = HTTPServer(("127.0.0.1", 0), FakeStripe)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     monkeypatch.setenv("JOBBOT_STRIPE_API_BASE", f"http://127.0.0.1:{server.server_port}")
@@ -98,6 +102,7 @@ def _completed(profile_id, plan="self_serve", event_id="evt_1"):
                 "client_reference_id": profile_id,
                 "metadata": {"profile_id": profile_id, "plan": plan},
                 "subscription": "sub_1",
+                "customer": "cus_1",
                 "amount_total": 200,
             }
         },
@@ -107,7 +112,7 @@ def _completed(profile_id, plan="self_serve", event_id="evt_1"):
 def test_payments_are_off_without_settings(client, profile):
     assert client.get("/api/v1/health").json()["payments"] is False
     profile_id = client.post("/api/v1/profiles", json={"profile": profile}).json()["id"]
-    response = client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "self_serve"})
+    response = client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "self_serve", "consent": True})
     assert response.status_code == 503
 
 
@@ -122,7 +127,7 @@ def test_live_keys_are_refused(stripe, monkeypatch, client):
 def test_checkout_asks_stripe_for_a_subscription_page(stripe, client, profile):
     assert client.get("/api/v1/health").json()["payments"] is True
     profile_id = client.post("/api/v1/profiles", json={"profile": profile}).json()["id"]
-    response = client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "premium"})
+    response = client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "premium", "consent": True})
     assert response.status_code == 200, response.text
     assert response.json()["url"].startswith("https://checkout.stripe.test/")
     method, path, auth, form = stripe.seen[-1]
@@ -138,8 +143,8 @@ def test_checkout_asks_stripe_for_a_subscription_page(stripe, client, profile):
 
 def test_checkout_rejects_free_and_unknown_plans(stripe, client, profile):
     profile_id = client.post("/api/v1/profiles", json={"profile": profile}).json()["id"]
-    assert client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "free"}).status_code == 422
-    assert client.post("/api/v1/checkout", json={"profile_id": "nope", "plan": "premium"}).status_code == 404
+    assert client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "free", "consent": True}).status_code == 422
+    assert client.post("/api/v1/checkout", json={"profile_id": "nope", "plan": "premium", "consent": True}).status_code == 404
 
 
 def test_paid_webhook_sets_the_tier_and_records_the_payment_once(stripe, client, profile):
@@ -211,7 +216,7 @@ def test_monthly_limit(client, profile, jobs, monkeypatch):
 
 def test_launch_coupon_is_made_once_and_only_for_a_first_subscription(stripe, client, profile):
     profile_id = client.post("/api/v1/profiles", json={"profile": profile}).json()["id"]
-    client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "self_serve"})
+    client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "self_serve", "consent": True})
     made = [form for method, path, _, form in stripe.seen if (method, path) == ("POST", "/v1/coupons")]
     assert made == [
         {
@@ -222,20 +227,63 @@ def test_launch_coupon_is_made_once_and_only_for_a_first_subscription(stripe, cl
             "name": ["Launch offer: 50% off the first 3 months"],
         }
     ]
-    client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "premium"})
+    client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "premium", "consent": True})
     assert sum(1 for method, path, _, _ in stripe.seen if (method, path) == ("POST", "/v1/coupons")) == 1
 
     # After a subscription, a later checkout pays full price.
     _post_event(client, _completed(profile_id))
-    client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "premium"})
+    client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "premium", "consent": True})
     assert "discounts[0][coupon]" not in stripe.seen[-1][3]
 
 
 def test_coupon_settings(stripe, client, profile, monkeypatch):
     profile_id = client.post("/api/v1/profiles", json={"profile": profile}).json()["id"]
     monkeypatch.setenv("JOBBOT_STRIPE_COUPON", "owner-made-coupon")
-    client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "premium"})
+    client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "premium", "consent": True})
     assert stripe.seen[-1][3]["discounts[0][coupon]"] == ["owner-made-coupon"]
     monkeypatch.setenv("JOBBOT_LAUNCH_DISCOUNT_PERCENT", "0")
-    client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "premium"})
+    client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "premium", "consent": True})
     assert "discounts[0][coupon]" not in stripe.seen[-1][3]
+
+
+def test_checkout_needs_the_renewal_consent(stripe, client, profile):
+    profile_id = client.post("/api/v1/profiles", json={"profile": profile}).json()["id"]
+    refused = client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "self_serve"})
+    assert refused.status_code == 422
+    assert "renewal terms" in refused.json()["detail"]
+    assert not [seen for seen in stripe.seen if seen[1] == "/v1/checkout/sessions"]
+    client.post("/api/v1/checkout", json={"profile_id": profile_id, "plan": "self_serve", "consent": True})
+    form = stripe.seen[-1][3]
+    assert form["metadata[renewal_terms_agreed_at]"][0]
+
+
+def test_customer_portal_for_cancelling_online(stripe, client, profile):
+    profile_id = client.post("/api/v1/profiles", json={"profile": profile}).json()["id"]
+    none_yet = client.post("/api/v1/billing-portal", json={"profile_id": profile_id})
+    assert none_yet.status_code == 409
+    _post_event(client, _completed(profile_id))
+    opened = client.post("/api/v1/billing-portal", json={"profile_id": profile_id})
+    assert opened.status_code == 200, opened.text
+    assert opened.json()["url"].startswith("https://billing.stripe.test/")
+    method, path, _, form = stripe.seen[-1]
+    assert (method, path) == ("POST", "/v1/billing_portal/sessions")
+    assert form["customer"] == ["cus_1"]
+    assert form["return_url"][0].endswith("/")
+    assert client.post("/api/v1/billing-portal", json={"profile_id": "nope"}).status_code == 404
+
+
+def test_portal_is_off_without_payments(client, profile):
+    profile_id = client.post("/api/v1/profiles", json={"profile": profile}).json()["id"]
+    assert client.post("/api/v1/billing-portal", json={"profile_id": profile_id}).status_code == 503
+
+
+def test_plan_screen_shows_renewal_terms_and_a_cancel_button():
+    from jobbot.paths import WEB
+
+    page = (WEB / "index.html").read_text(encoding="utf-8")
+    script = (WEB / "app.js").read_text(encoding="utf-8")
+    assert 'id="renewal-consent" type="checkbox">' in page and "checked" not in page.split('id="renewal-consent"')[1].split(">")[0]
+    assert ">Manage or cancel plan<" in page
+    assert "renews automatically every month" in script
+    assert "then ${full}" in script
+    assert "consent: true" in script

@@ -1,8 +1,8 @@
 # Jobbot3000
 
-Tailored resumes and cover letters written by a model that runs on your own machine, with a deterministic honesty check that refuses anything not on your profile.
+Tailored resumes and cover letters written by a local model (on your own machine when you self-host, on our server for hosted accounts), with a deterministic honesty check that refuses anything not on your profile. Your data is never sent to an outside AI company.
 
-Jobbot3000 keeps one confirmed master profile per person and writes a resume, a cover letter and a notes page for each job. A local model rewrites the verified template for the posting. Every draft then goes through a fact check. A draft that invents an employer, title, date, number, degree, certification or contact detail is thrown away, and the packet falls back to the verified template. No paid AI API is called, and no profile data leaves the host.
+Jobbot3000 keeps one confirmed master profile per person and writes a resume, a cover letter and a notes page for each job. A local model rewrites the verified template for the posting. Every draft then goes through a fact check. A draft that invents an employer, title, date, number, degree, certification or contact detail is thrown away, and the packet falls back to the verified template. No paid AI API is called, and no profile data leaves the server it runs on: your own machine when you self-host, or our server for hosted accounts.
 
 ## Highlights
 
@@ -87,4 +87,6 @@ Not wired yet: card payments (issue #2) and sending the confirmation email, whic
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Third-party packages and the model keep their own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Built with Llama: drafts are written with Meta Llama 3.1 8B Instruct in testing (Llama 3.1 Community License).

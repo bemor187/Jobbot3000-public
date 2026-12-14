@@ -28,6 +28,6 @@ Privacy-first resumes and cover letters from a profile that stays on our machine
 
 **How we got here:** The repo started as planning docs plus the legacy extract. The shared contract went in first so the engine and the page share one schema. Resume Matcher stayed a reference for the anti-fabrication rule instead of being vendored. Generation is a template that selects real bullets. Ollama can rewrite that draft only if the same checker passes. On this machine Ollama was not running, so the tests use the template.
 
-**Interesting facts:** 10 pytest tests passed. The CNC sample scores high enough to prepare a packet. A Miami nurse posting and an active-clearance posting are skipped. The refund is due only when both the qualifying-job count and the submitted count are zero. Premium capacity defaults to 20 packets a month.
+**Interesting facts:** Over 400 automated tests pass, including a browser click-through. The CNC sample scores high enough to prepare a packet. A Miami nurse posting and an active-clearance posting are skipped. The refund is due only when both the qualifying-job count and the submitted count are zero. Premium capacity defaults to 20 packets a month.
 
-**Hook:** Your resume never leaves the machine, and the bot is not allowed to invent a degree.
+**Hook:** Your resume is never sent to an outside AI company (self-hosted copies keep it on your own computer), and the bot is not allowed to invent a degree.

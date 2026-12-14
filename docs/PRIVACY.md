@@ -9,3 +9,7 @@ Profile JSON and packets are encrypted in SQLite with a key that stays in `data/
 Do not put an SSN, a birthdate, or an employer-site password in the profile. The manual process says the operator signs in themselves.
 
 The sample profile in the repo is a fictional person, Jordan Rivera. Street, ZIP, phone, and email are placeholders. Real profiles and personal files are never committed; see `docs/KEEP_PRIVATE.md`.
+
+## Sensitive answers
+
+Citizenship, work-authorization, veteran and EEO answers are optional. They are used only when the person ticks the consent box on the profile screen, only to fill in application questions, and never sold. Without that consent they are left out of every resume, letter and notes file, and the honesty check refuses a draft that states them (issue #172). Nothing sends text messages; the old `sms_consent` field is unused.

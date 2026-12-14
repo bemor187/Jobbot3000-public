@@ -263,3 +263,20 @@ nav button { flex: 1; margin: 0; border-radius: 0.7rem; }
 .tiers button .price-line .was { color: var(--muted); font-weight: 400; }
 .tiers button .price-line .now { color: #c0262d; font-size: 1.2rem; font-weight: 800; }
 .tiers button .offer-line { color: var(--ink); font-weight: 600; font-size: 0.82rem; }
+
+.tiers button.unavailable { opacity: 0.6; cursor: not-allowed; }
+.tiers button .soon { color: var(--ink); font-weight: 700; font-size: 0.82rem; }
+
+.renewal {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.6rem;
+  background: var(--card);
+}
+
+.renewal h3 { margin-top: 0; }
+label.check { flex-direction: row; gap: 0.6rem; align-items: center; font-weight: 600; font-size: 1rem; }
+label.check input { width: 1.4rem; height: 1.4rem; padding: 0; flex: none; }
+
+label.check a { color: var(--green); }

@@ -135,7 +135,7 @@ def launch_coupon() -> str | None:
     return coupon_id
 
 
-def checkout_url(profile_id: str, plan: str, return_base: str) -> str:
+def checkout_url(profile_id: str, plan: str, return_base: str, consent_at: str = "") -> str:
     """A Stripe Checkout page for a monthly subscription to the plan."""
     current = status()
     if not current["enabled"]:
@@ -159,6 +159,8 @@ def checkout_url(profile_id: str, plan: str, return_base: str) -> str:
             "metadata[plan]": plan,
             "subscription_data[metadata][profile_id]": profile_id,
             "subscription_data[metadata][plan]": plan,
+            "metadata[renewal_terms_agreed_at]": consent_at,
+            "subscription_data[metadata][renewal_terms_agreed_at]": consent_at,
             "success_url": f"{base}/?checkout=success",
             "cancel_url": f"{base}/?checkout=cancelled",
         },
@@ -203,15 +205,41 @@ def _first_time(event_id: str) -> bool:
     return True
 
 
-def _remember_subscription(subscription_id: str, profile_id: str, plan: str, state: str) -> None:
+def _remember_subscription(subscription_id: str, profile_id: str, plan: str, state: str, customer_id: str | None = None) -> None:
     with store.connect() as connection:
         connection.execute(
             """
-            INSERT INTO stripe_subscriptions (subscription_id, profile_id, plan, status, updated_at) VALUES (?, ?, ?, ?, ?)
-            ON CONFLICT(subscription_id) DO UPDATE SET status = excluded.status, plan = excluded.plan, updated_at = excluded.updated_at
+            INSERT INTO stripe_subscriptions (subscription_id, profile_id, plan, status, updated_at, customer_id)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(subscription_id) DO UPDATE SET status = excluded.status, plan = excluded.plan,
+              updated_at = excluded.updated_at, customer_id = COALESCE(excluded.customer_id, stripe_subscriptions.customer_id)
             """,
-            (subscription_id, profile_id, plan, state, store.now_stamp()),
+            (subscription_id, profile_id, plan, state, store.now_stamp(), customer_id),
         )
+
+
+def customer_for(profile_id: str) -> str | None:
+    """The Stripe customer of the profile's latest subscription, if any."""
+    with store.connect() as connection:
+        row = connection.execute(
+            "SELECT customer_id FROM stripe_subscriptions WHERE profile_id = ? AND customer_id IS NOT NULL ORDER BY updated_at DESC LIMIT 1",
+            (profile_id,),
+        ).fetchone()
+    return row["customer_id"] if row else None
+
+
+def portal_url(profile_id: str, return_url: str) -> str:
+    """Stripe's hosted Customer Portal: cancel, change card, see receipts (issue 170)."""
+    if not status()["enabled"]:
+        raise PaymentError("Card payments are not set up on this server.")
+    customer = customer_for(profile_id)
+    if not customer:
+        raise PaymentError("There is no paid plan to manage on this profile.")
+    session = _post("/v1/billing_portal/sessions", {"customer": customer, "return_url": return_url})
+    url = session.get("url")
+    if not url:
+        raise PaymentError("Stripe did not return a page to manage the plan.")
+    return url
 
 
 def _subscription(subscription_id: str) -> dict | None:
@@ -249,7 +277,8 @@ def handle(event: dict) -> str:
         if plan not in PLANS or not profile_id or store.get_profile(profile_id) is None:
             return "ignored"
         if data.get("subscription"):
-            _remember_subscription(str(data["subscription"]), profile_id, plan, "active")
+            customer = str(data["customer"]) if data.get("customer") else None
+            _remember_subscription(str(data["subscription"]), profile_id, plan, "active", customer)
         store.set_tier(profile_id, plan)
         store.record_payment(
             profile_id, store.current_period(), plan, _amount(data.get("amount_total")), f"Stripe checkout {data.get('id', '')}"

@@ -20,6 +20,7 @@
       <form id="signin-form">
         <label>Email <input id="signin-email" type="email" autocomplete="email" required maxlength="254"></label>
         <label>Password <input id="signin-password" type="password" autocomplete="current-password" required minlength="10" maxlength="200"></label>
+        <label class="check"><input id="signup-agree" type="checkbox"> <span>New account: I am 18 or older and I agree to the <a href="/legal.html?doc=terms" target="_blank" rel="noopener">Terms</a> and <a href="/legal.html?doc=privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
         <div class="row">
           <button id="signin-button" type="submit" class="primary">Sign in</button>
           <button id="signup-button" type="button">Create an account</button>
@@ -81,6 +82,7 @@
         <label>Confirmed lines <textarea id="bullets" rows="8" placeholder="One fact per line. Delete anything you do not want claimed."></textarea></label>
         <label>Skills and programs <input id="skills" placeholder="Separate with commas"></label>
       </details>
+      <label class="check"><input id="share-sensitive" type="checkbox"> <span>Optional: use my citizenship, work-authorization, veteran and EEO answers in my documents and notes. They are used only to fill in application questions, are never sold, and go to an employer only when I apply there. Leave this unticked to keep them out.</span></label>
       <button id="save-profile" type="button" class="primary">Save on this machine</button>
       <p id="setup-status" class="status"></p>
       <div id="access" class="hidden">
@@ -101,7 +103,7 @@
     </section>
     <section id="jobs" class="panel hidden">
       <h2>A job</h2>
-      <p>Paste one description. Matching stays on this machine. Nothing is submitted.</p>
+      <p id="jobs-blurb">Paste one description. Matching stays on this machine. Nothing is submitted.</p>
       <button id="score-jobs" type="button">Score the sample jobs for this profile</button>
       <p id="score-status" class="status"></p>
       <div id="job-list" class="decisions"></div>
@@ -139,6 +141,16 @@
         <button type="button" data-tier="self_serve">You apply<span>We supply the packet</span><span class="price" data-price="self_serve"><span class="sale-badge">50% OFF</span><span class="price-line"><s class="was">$9</s> <strong class="now">$4.50</strong> a month</span><span class="offer-line">First 3 months, then $9 a month</span></span></button>
         <button type="button" data-tier="premium">We apply<span>A person submits</span><span class="price" data-price="premium"><span class="sale-badge">50% OFF</span><span class="price-line"><s class="was">$49</s> <strong class="now">$24.50</strong> a month</span><span class="offer-line">First 3 months, then $49 a month</span></span></button>
       </div>
+      <div id="renewal" class="renewal hidden" role="region" aria-labelledby="renewal-title">
+        <h3 id="renewal-title">Before you pay</h3>
+        <p id="renewal-terms"></p>
+        <label class="check"><input id="renewal-consent" type="checkbox"> I agree to these renewal terms.</label>
+        <div class="row">
+          <button id="renewal-pay" type="button" class="primary" disabled>Continue to payment</button>
+          <button id="renewal-cancel" type="button">Not now</button>
+        </div>
+      </div>
+      <button id="manage-plan" type="button" class="hidden">Manage or cancel plan</button>
       <p id="tier-status" class="status"></p>
       <p class="guarantee">If no jobs are found and no applications are submitted in a billing period, that month is refunded in full.</p>
       <p id="usage" class="status"></p>
@@ -156,7 +168,7 @@
     </section>
   </main>
   <footer class="site-footer">
-    <a href="/legal.html?doc=terms">Terms (draft)</a> · <a href="/legal.html?doc=privacy">Privacy (draft)</a>
+    <a href="/legal.html?doc=terms">Terms (draft)</a> · <a href="/legal.html?doc=privacy">Privacy (draft)</a> · <a href="/legal.html?doc=notices">Licenses</a> · Built with Llama
   </footer>
   <nav>
     <button type="button" data-panel="setup">Setup</button>

@@ -131,6 +131,9 @@ def test_hosted_sign_up_packet_and_delete_account(browser, hosted):
     page.fill("#signin-email", "browser@example.com")
     page.fill("#signin-password", PASSWORD)
     page.click("#signup-button")
+    sync_api.expect(page.locator("#signin-status")).to_contain_text("18 or older")
+    page.check("#signup-agree")
+    page.click("#signup-button")
     sync_api.expect(page.locator("#account-email")).to_have_text("browser@example.com")
     sync_api.expect(page.locator("#have-code")).to_be_hidden()
 

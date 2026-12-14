@@ -93,6 +93,7 @@ def plans() -> list[dict]:
             "tier": tier,
             "monthly_price_usd": monthly_price(tier),
             "launch_offer": launch_offer(tier),
+            "available": available(tier),
             "packets_per_day": rate_limit(tier),
             "packets_per_month": monthly_limit(tier),
             "refund_guarantee": tier == "premium",
@@ -100,6 +101,15 @@ def plans() -> list[dict]:
         }
         for tier in TIERS
     ]
+
+
+def we_apply_open() -> bool:
+    """The "We apply" (premium) plan is held until a lawyer clears it (issue 177). JOBBOT_WE_APPLY_OPEN=1 opens it."""
+    return os.environ.get("JOBBOT_WE_APPLY_OPEN") == "1"
+
+
+def available(tier: str) -> bool:
+    return tier != "premium" or we_apply_open()
 
 
 def capacity() -> int:

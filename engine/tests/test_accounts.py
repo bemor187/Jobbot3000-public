@@ -29,7 +29,7 @@ def hosted(tmp_path, monkeypatch):
 
 
 def _signup(client, email):
-    response = client.post("/api/v1/account/signup", json={"email": email, "password": PASSWORD})
+    response = client.post("/api/v1/account/signup", json={"email": email, "password": PASSWORD, "agree": True, "adult": True})
     assert response.status_code == 200, response.text
     return response
 
@@ -55,6 +55,9 @@ def test_signup_signin_and_signout(hosted):
     client = hosted()
     response = _signup(client, "Ada@Example.com")
     assert response.json() == {"email": "ada@example.com", "profile_id": None}
+    info = client.get("/api/v1/account").json()
+    assert info["agreed_at"] and info["terms_version"] == info["current_terms_version"]
+    assert info["privacy_version"] == info["current_privacy_version"]
     cookie = response.headers["set-cookie"].lower()
     assert "httponly" in cookie and "secure" in cookie and "samesite=lax" in cookie
     assert client.get("/api/v1/account").json()["email"] == "ada@example.com"
@@ -76,14 +79,14 @@ def test_signup_signin_and_signout(hosted):
     [("not-an-email", PASSWORD, "valid email"), ("b@example.com", "short", "at least 10")],
 )
 def test_bad_signups_are_refused(hosted, email, password, message):
-    response = hosted().post("/api/v1/account/signup", json={"email": email, "password": password})
+    response = hosted().post("/api/v1/account/signup", json={"email": email, "password": password, "agree": True, "adult": True})
     assert response.status_code == 422
     assert message in response.json()["detail"]
 
 
 def test_one_account_per_email(hosted):
     _signup(hosted(), "c@example.com")
-    again = hosted().post("/api/v1/account/signup", json={"email": "C@example.com", "password": PASSWORD})
+    again = hosted().post("/api/v1/account/signup", json={"email": "C@example.com", "password": PASSWORD, "agree": True, "adult": True})
     assert again.status_code == 422
 
 
@@ -208,3 +211,37 @@ def test_passwords_are_salted_scrypt():
     assert accounts.check_password(PASSWORD, first)
     assert not accounts.check_password(PASSWORD + "x", first)
     assert not accounts.check_password(PASSWORD, "garbage")
+
+
+@pytest.mark.parametrize("body", [{}, {"agree": True}, {"adult": True}, {"agree": False, "adult": True}])
+def test_signup_needs_age_and_agreement(hosted, body):
+    response = hosted().post("/api/v1/account/signup", json={"email": "young@example.com", "password": PASSWORD, **body})
+    assert response.status_code == 422
+    assert "18 or older" in response.json()["detail"]
+    with store.connect() as connection:
+        assert connection.execute("SELECT COUNT(*) FROM accounts").fetchone()[0] == 0
+
+
+def test_agreement_versions_follow_the_documents(hosted, monkeypatch):
+    from jobbot import legal
+
+    client = hosted()
+    _signup(client, "versions@example.com")
+    first = client.get("/api/v1/account").json()
+    served = client.get("/api/v1/legal/terms")
+    assert served.headers["x-legal-version"] == first["terms_version"]
+    monkeypatch.setattr(legal, "text", lambda name: "changed text")
+    later = client.get("/api/v1/account").json()
+    assert later["terms_version"] == first["terms_version"]
+    assert later["current_terms_version"] != first["terms_version"]
+
+
+def test_signin_screen_has_the_agreement_box_and_links():
+    from jobbot.paths import WEB
+
+    page = (WEB / "index.html").read_text(encoding="utf-8")
+    form = page[page.index('id="signin-form"') : page.index("</form>")]
+    assert 'id="signup-agree" type="checkbox">' in form
+    assert "18 or older" in form
+    assert 'href="/legal.html?doc=terms"' in form and 'href="/legal.html?doc=privacy"' in form
+    assert "agree: true, adult: true" in (WEB / "app.js").read_text(encoding="utf-8")

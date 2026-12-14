@@ -51,6 +51,10 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "share_sensitive": {
+          "type": "boolean",
+          "description": "Optional consent. Only when true are citizenship, work-authorization, veteran and EEO answers used, and then only to fill in application questions. Never sold. Missing means false."
+        },
         "us_citizen": { "type": "boolean" },
         "authorized_to_work_us": { "type": "boolean" },
         "sponsorship_needed": { "type": "boolean" },
@@ -63,7 +67,7 @@
         "background_check_authorized": { "type": "boolean" },
         "clearance": { "type": "string", "enum": ["none", "willing", "active"] },
         "eeo": { "type": "string" },
-        "sms_consent": { "type": "boolean" },
+        "sms_consent": { "type": "boolean", "description": "Unused: nothing sends text messages. Accepted so older profiles still load." },
         "recruiter_contact": { "type": "string" }
       }
     },

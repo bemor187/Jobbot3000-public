@@ -356,6 +356,19 @@ def _known_credentials(profile: dict) -> list[str]:
     return phrases
 
 
+SENSITIVE_CLAIM = re.compile(
+    r"\b(?:u\.?s\.? citizen|citizen(?:ship)?|veteran|sponsorship|work authori[sz]ation|authorized to work)\b", re.IGNORECASE
+)
+
+
+def _check_sensitive(text: str, profile: dict) -> list[str]:
+    """Without the person's consent, a draft may not state citizenship, work authorization or veteran status."""
+    if (profile.get("work_authorization") or {}).get("share_sensitive") is True:
+        return []
+    found = sorted({match.group(0).lower() for match in SENSITIVE_CLAIM.finditer(text)})
+    return [f"States '{item}' but the person has not agreed to share sensitive answers" for item in found]
+
+
 def _check_credentials(text: str, profile: dict) -> list[str]:
     known = _known_credentials(profile)
     violations = []
@@ -388,4 +401,5 @@ def check_facts(resume: str, letter: str, profile: dict, job: dict | None = None
     violations.extend(_check_dates(text, profile, job))
     violations.extend(_check_numbers(text, profile, job))
     violations.extend(_check_credentials(text, profile))
+    violations.extend(_check_sensitive(text, profile))
     return list(dict.fromkeys(violations))

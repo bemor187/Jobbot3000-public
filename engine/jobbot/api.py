@@ -14,10 +14,10 @@ from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from jobbot import CONTRACT_VERSION, accounts, billing, generate, jobpool, mailer, parse, payments, schema, store
+from jobbot import CONTRACT_VERSION, accounts, legal, billing, generate, jobpool, mailer, parse, payments, schema, store
 from jobbot.limits import BodyLimit
 from jobbot.match import decide
-from jobbot.paths import ROOT, WEB, data_dir
+from jobbot.paths import WEB, data_dir
 from jobbot.pdf import pdf_bytes
 
 app = FastAPI(title="Jobbot3000", version=CONTRACT_VERSION)
@@ -37,6 +37,16 @@ class AccountBody(BaseModel):
 class CheckoutBody(BaseModel):
     profile_id: str
     plan: str
+    consent: bool = False
+
+
+class PortalBody(BaseModel):
+    profile_id: str
+
+
+class SignupBody(AccountBody):
+    agree: bool = False
+    adult: bool = False
 
 
 class PasswordBody(BaseModel):
@@ -314,15 +324,12 @@ def ready() -> JSONResponse:
     return JSONResponse({"ready": ok, "checks": checks}, status_code=200 if ok else 503)
 
 
-LEGAL = {"terms": "TERMS_DRAFT.md", "privacy": "PRIVACY_POLICY_DRAFT.md"}
-
-
 @app.get("/api/v1/legal/{name}", response_class=PlainTextResponse)
 def legal_text(name: str) -> PlainTextResponse:
-    """The draft terms or privacy policy (docs/legal), as text. Open to everyone, signed in or not."""
-    if name not in LEGAL:
+    """The draft terms or privacy policy (docs/legal), as text, with its version. Open to everyone."""
+    if name not in legal.DOCUMENTS and name != legal.NOTICES:
         raise HTTPException(404, "Unknown document")
-    return PlainTextResponse((ROOT / "docs" / "legal" / LEGAL[name]).read_text(encoding="utf-8"))
+    return PlainTextResponse(legal.text(name), headers={"X-Legal-Version": legal.version(name)})
 
 
 @app.get("/api/v1/plans")
@@ -851,11 +858,11 @@ def _with_session(account: dict) -> JSONResponse:
 
 
 @app.post("/api/v1/account/signup")
-def account_signup(body: AccountBody, request: Request) -> JSONResponse:
+def account_signup(body: SignupBody, request: Request) -> JSONResponse:
     _accounts_on()
     client = _signup_or_raise(request)
     try:
-        account = accounts.create(body.email, body.password)
+        account = accounts.create(body.email, body.password, agreed=body.agree, adult=body.adult)
     except accounts.AccountError as exc:
         raise HTTPException(422, str(exc)) from exc
     if client:
@@ -893,7 +900,15 @@ def account_info(request: Request) -> dict:
     if found["profile_id"] and store.get_profile(found["profile_id"]) is None:
         accounts.link_profile(found["id"], None)
         found["profile_id"] = None
-    return {"email": found["email"], "profile_id": found["profile_id"]}
+    return {
+        "email": found["email"],
+        "profile_id": found["profile_id"],
+        "agreed_at": found["agreed_at"],
+        "terms_version": found["terms_version"],
+        "privacy_version": found["privacy_version"],
+        "current_terms_version": legal.version("terms"),
+        "current_privacy_version": legal.version("privacy"),
+    }
 
 
 @app.delete("/api/v1/account")
@@ -916,13 +931,31 @@ def start_checkout(body: CheckoutBody, request: Request) -> dict:
     _profile_or_404(body.profile_id, request)
     if body.plan not in PAID_TIERS:
         raise HTTPException(422, "plan must be self_serve or premium")
+    if not billing.available(body.plan):
+        raise HTTPException(409, "We apply is not available yet.")
     if not payments.status()["enabled"]:
         raise HTTPException(503, "Card payments are not set up on this server.")
+    if not body.consent:
+        raise HTTPException(422, "Tick the box to agree to the renewal terms before paying.")
     return_base = os.environ.get("JOBBOT_PUBLIC_URL") or str(request.base_url)
     try:
-        return {"url": payments.checkout_url(body.profile_id, body.plan, return_base)}
+        return {"url": payments.checkout_url(body.profile_id, body.plan, return_base, store.now_stamp())}
     except payments.PaymentError as exc:
         raise HTTPException(502, str(exc)) from exc
+
+
+@app.post("/api/v1/billing-portal")
+def billing_portal(body: PortalBody, request: Request) -> dict:
+    """Stripe's Customer Portal for the profile's plan: cancel online, change card, receipts (issue 170)."""
+    _profile_or_404(body.profile_id, request)
+    if not payments.status()["enabled"]:
+        raise HTTPException(503, "Card payments are not set up on this server.")
+    return_url = (os.environ.get("JOBBOT_PUBLIC_URL") or str(request.base_url)).rstrip("/") + "/"
+    try:
+        return {"url": payments.portal_url(body.profile_id, return_url)}
+    except payments.PaymentError as exc:
+        status = 409 if "no paid plan" in str(exc) else 502
+        raise HTTPException(status, str(exc)) from exc
 
 
 @app.post("/api/v1/stripe/webhook", include_in_schema=False)

@@ -1,17 +1,18 @@
 # Privacy Policy: DRAFT
 
-> **STAND-IN TEMPLATE: DRAFT, NOT YET REVIEWED BY A LAWYER. Not legal advice and not in force.** It describes what the code stores and does as of December 2026 (issue #160), for a hosted server with accounts (`JOBBOT_ACCOUNTS=1`). Check it again whenever storage or settings change, and have a lawyer review it for your users' locations (for example GDPR, CCPA). Fill in every `[bracketed]` item.
+> **STAND-IN TEMPLATE: DRAFT, NOT YET REVIEWED BY A LAWYER. Not legal advice and not in force.** It describes what the code stores and does as of December 2026 (issues #160 and #174), for a hosted server with accounts (`JOBBOT_ACCOUNTS=1`). Check it again whenever storage or settings change, and have a lawyer review it for your users' locations (for example GDPR, CCPA). Fill in every `[bracketed]` item.
 
 Last updated: [date]
 
-[Operator legal name] ("we") runs Jobbot3000. This policy explains what we collect, why, where it goes and how to remove it. Contact: [contact email].
+[Operator legal name] ("we") runs Jobbot3000. This policy explains what we collect, why, where it goes and how to remove it. Contact: [contact email]. The Service is offered only to people in the United States who are 18 or older.
 
 ## What we collect
 
 | What | Why | How it is kept |
 | --- | --- | --- |
+| Your agreement to the terms and this policy: when, and which version of each | To show what you agreed to | Stored with your account; the time you agreed to renewal terms is stored with your Stripe subscription |
 | Account email and password | To sign you in | Email encrypted, with a keyed hash to look it up; password stored only as a salted scrypt hash |
-| Your profile: name, contact details, city, work history, skills, education, pay targets, work preferences, and answers to common application questions (which may include veteran status or demographic questions you choose to answer or decline) | To write resumes and letters and judge job fit | Encrypted in our database |
+| Your profile: name, contact details, city, work history, skills, education, pay targets, work preferences, and answers to common application questions | To write resumes and letters and judge job fit | Encrypted in our database |
 | Resume files you upload | To fill in your profile | Read once to extract text; the file itself is not kept. You confirm each line before anything is saved |
 | Job postings you paste, and the packets written for them | To give you your documents and history | Packets encrypted; the list of matches keeps the job title, company and fit result |
 | Applications (on "We apply") and the confirmation we saw | To record what was sent for you | Encrypted record and a confirmation file, emailed to you |
@@ -19,6 +20,8 @@ Last updated: [date]
 | Usage counts | To apply plan limits | Number of packets per day |
 | Your connection's IP address | To limit sign-ups and failed sign-ins | Only as a keyed hash, per day |
 | A session cookie | To keep you signed in | One HttpOnly, Secure cookie, valid [30] days or until you sign out |
+
+**Sensitive answers are optional.** Citizenship, work-authorization, veteran and EEO (demographic) answers are used only if you tick the optional consent on the profile screen. Then they are used only to fill in application questions, are **never sold**, and are shared only with an employer as part of an application to that employer. Without the consent they are left out of every document, and our fact check refuses a draft that states them.
 
 The browser also keeps your profile id, plan and whether you closed the welcome guide in its local storage. We use no advertising or analytics cookies and no tracking pixels.
 
@@ -59,7 +62,7 @@ Data is encrypted in the database with a key kept apart from it, passwords are h
 
 ## Children
 
-The Service is not for anyone under [16/18].
+The Service is only for people 18 or older. If we learn an account belongs to someone younger, we delete it.
 
 ## Changes
 
