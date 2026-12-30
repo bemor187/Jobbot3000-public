@@ -1,5 +1,7 @@
 # Handoff
 
+**Claim rule (owner, 2026-12-30):** before changing any file, check open issues and PRs for an active `CLAIM` comment on it and post your own `CLAIM` comment first. The first claim on a file wins; if it is taken, pick another task. Rules: `AGENT_CLAIMS.md`. Shared logs (`CHANGELOG.md`, `HANDOFF.md`, `PROMOTION.md`) are never claimed: add only your own entry.
+
 ## Goal
 
 Ship a local self-serve loop (profile to tailored resume and cover letter) and a written manual-apply process for the premium tier. No paid model tokens. No automated Indeed or LinkedIn submission.
