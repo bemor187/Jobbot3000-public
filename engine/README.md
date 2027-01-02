@@ -2,6 +2,8 @@
 
 Local API and generator. The contract is in `../contracts/CONTRACT.md`.
 
+The test suite runs from either the repo root or `engine/` with `python -m pytest -q`.
+
 ```text
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
