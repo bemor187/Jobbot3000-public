@@ -129,7 +129,8 @@ def test_store_encrypts_and_refund_rule(tmp_path, monkeypatch, profile, jobs):
     assert b"Lakeshore Testing Labs" not in raw
     loaded = store.get_profile(profile_id)
     assert loaded["profile"]["identity"]["full_name"] == "Jordan Rivera"
-    period = "2026-12"
+    # Must be the current month: save_profile records the premium plan from the month it was saved, and the refund rule checks the plan held that month.
+    period = store.current_period()
     assert billing.refund_evaluation(profile_id, period)["refund_due"] is True
     store.record_match(profile_id, period, jobs[0], {"status": "to_apply", "score": 8})
     held = billing.refund_evaluation(profile_id, period)
